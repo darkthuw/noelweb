@@ -1,0 +1,16 @@
+# Cấu hình riêng của máy
+.claude/
+.env
+.env.*
+
+# Nhật ký, tệp tạm
+*.log
+*.tmp
+
+# Hệ điều hành và trình soạn thảo
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

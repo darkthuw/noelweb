@@ -1,0 +1,4503 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <title>Đêm Giáng sinh · ASCII</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+      color: #effaff;
+      --ui:
+        "Noto Sans Mono", "Cascadia Mono", Consolas, Menlo, "Ubuntu Mono",
+        "Liberation Mono", monospace;
+    }
+    main {
+      position: fixed;
+      inset: 0;
+      isolation: isolate;
+      overflow: hidden;
+      background: black;
+    }
+    pre {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: max-content;
+      margin: 0;
+      transform-origin: 0 0;
+      background: black;
+      color: white;
+      mix-blend-mode: multiply;
+      white-space: pre;
+      font: bold 16px/16px monospace;
+      font-variant-ligatures: none;
+      text-size-adjust: none;
+      -webkit-text-stroke: 0.7px white;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+    main::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 75% 70% at 50% 45%,
+        transparent 55%,
+        #000a 100%
+      );
+    }
+    nav {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      right: 18px;
+      display: flex;
+      gap: 8px;
+      transition: opacity 0.5s;
+    }
+    nav.quiet:not(:has(:focus-visible)):not(:hover) {
+      opacity: 0;
+    }
+    button {
+      white-space: nowrap;
+      padding: 0;
+      min-width: 44px;
+      height: 44px;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font: bold 17px var(--ui);
+    }
+    button:hover,
+    button:focus-visible {
+      background: #254275;
+      outline: 1px solid white;
+    }
+    :fullscreen {
+      background: #03091b;
+    }
+    /* The wish: composer, hint and card share one warm ASCII look. */
+    .panel {
+      color: #fff3ba;
+      background: #050b22ee;
+      border: 1px solid #ffbd45;
+      box-shadow:
+        0 0 0 4px #050b22,
+        0 0 46px #ffad2c55;
+      font: 15px/1.55 var(--ui);
+    }
+    .rule {
+      color: #ffbd45;
+      white-space: nowrap;
+      overflow: hidden;
+      user-select: none;
+      letter-spacing: 1px;
+    }
+    .panel h2,
+    .panel .title {
+      margin: 10px 0 4px;
+      font-size: 17px;
+      color: #ffd88a;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    dialog.panel {
+      box-sizing: border-box;
+      padding: 16px 22px;
+      width: min(546px, calc(100% - 32px));
+      max-height: calc(100dvh - 32px);
+      overflow: auto;
+    }
+    dialog::backdrop {
+      background: #000a;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      color: #ffd88a;
+    }
+    input,
+    textarea,
+    select {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 4px;
+      padding: 8px 10px;
+      color: #fffbe8;
+      background: #0b1636;
+      border: 1px solid #3c5a92;
+      font: 15px/1.5 var(--ui);
+    }
+    input:focus,
+    textarea:focus,
+    select:focus,
+    summary:focus-visible {
+      outline: 1px solid #ffbd45;
+      border-color: #ffbd45;
+    }
+    textarea {
+      height: 7.5em;
+      resize: vertical;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .actions button {
+      padding: 0 10px;
+      color: #ffbd45;
+    }
+    #hint {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      padding: 0 16px;
+      color: #fff3ba;
+      background: #050b22cc;
+      outline: 1px solid #ffbd45;
+      animation: beckon 1.6s ease-in-out infinite;
+    }
+    @keyframes beckon {
+      50% {
+        color: #ffbd45;
+        box-shadow: 0 0 22px #ffad2c88;
+      }
+    }
+    #card {
+      position: fixed;
+      left: 50%;
+      top: max(6vh, 14px);
+      transform: translateX(-50%);
+      width: min(560px, 90vw);
+      box-sizing: border-box;
+      padding: 14px 22px;
+      max-height: 80vh;
+      overflow: auto;
+      animation: arrive 0.8s ease-out;
+    }
+    body:has(#player:not([hidden])) #card {
+      max-height: min(
+        80dvh,
+        calc(
+          100dvh - max(6vh, 14px) -
+            max(136px, calc(env(safe-area-inset-bottom) + 118px))
+        )
+      );
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 24px);
+      }
+    }
+    #card p {
+      margin: 10px 0;
+    }
+    #card .to,
+    #card .from {
+      color: #ffd88a;
+    }
+    #card .from {
+      text-align: right;
+    }
+    #card .msg {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 18px;
+      line-height: 1.6;
+      min-height: 1.6em;
+    }
+    .gallery {
+      margin-block: 12px;
+    }
+    .gallery-images img {
+      box-sizing: border-box;
+      display: block;
+      max-width: 100%;
+      max-height: min(35vh, 280px);
+      object-fit: contain;
+      margin: auto;
+      border: 1px solid #3c5a92;
+    }
+    .gallery-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 8px;
+      margin-top: 6px;
+    }
+    .gallery-controls button {
+      height: 38px;
+      padding: 0 6px;
+      font-size: 14px;
+      color: #ffbd45;
+    }
+    .gallery-controls output {
+      font: 14px var(--ui);
+    }
+    .gallery-controls select {
+      width: auto;
+      margin: 0;
+      padding: 6px 8px;
+      font-size: 14px;
+      color: #ffbd45;
+    }
+    /* Space views: photos float in 3D behind the letter. */
+    .space {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        #0d1840 0%,
+        #050b22 45%,
+        #01030b 100%
+      );
+    }
+    .space:active {
+      cursor: grabbing;
+    }
+    .space[data-mode="snow"] {
+      background: #01030b66;
+    }
+    .space[data-mode="galaxy"] {
+      background: #01030b99;
+    }
+    .space canvas {
+      position: absolute;
+      inset: 0;
+      image-rendering: auto;
+    }
+    .space-photos {
+      position: absolute;
+      inset: 0;
+    }
+    .space-photo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: #050b22;
+      border: solid #ffd88a;
+      box-sizing: border-box;
+      cursor: pointer;
+      visibility: hidden;
+    }
+    .space-photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    #stage {
+      position: fixed;
+      inset: 0;
+      animation: dawn 1s ease-out;
+    }
+    #stage[hidden] {
+      display: none;
+    }
+    @keyframes dawn {
+      from {
+        opacity: 0;
+      }
+    }
+    #stage-view {
+      position: absolute;
+      inset: 16px 16px 76px 436px;
+      pointer-events: none;
+    }
+    #stage .gallery-controls {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 436px;
+      right: 16px;
+      margin: 0;
+      pointer-events: none;
+    }
+    #stage .gallery-controls > * {
+      pointer-events: auto;
+      background-color: #050b22cc;
+    }
+    body.space-open:has(#stage) #card {
+      left: 24px;
+      top: 24px;
+      transform: none;
+      width: 396px;
+      animation: none;
+      max-height: calc(100dvh - 150px);
+    }
+    body.letter-hidden #stage-view {
+      left: 16px;
+    }
+    body.space-open nav {
+      bottom: auto;
+      top: max(14px, env(safe-area-inset-top));
+    }
+    body.space-open #player {
+      bottom: max(14px, env(safe-area-inset-bottom));
+      max-width: 396px;
+    }
+    .space-preview {
+      position: relative;
+      height: 220px;
+      margin-top: 8px;
+      border: 1px solid #3c5a92;
+    }
+    .space-preview[hidden] {
+      display: none;
+    }
+    @media (max-width: 899px) {
+      #stage-view {
+        inset: 56px 8px calc(42dvh + 96px);
+      }
+      #stage .gallery-controls {
+        left: 8px;
+        right: 8px;
+        bottom: calc(42dvh + 8px);
+        gap: 4px;
+      }
+      body.space-open:has(#stage) #card {
+        left: 8px;
+        right: 8px;
+        top: auto;
+        width: auto;
+        bottom: max(64px, calc(env(safe-area-inset-bottom) + 58px));
+        max-height: calc(42dvh - 66px);
+        padding: 6px 16px;
+      }
+      body.space-open #card .rule {
+        display: none;
+      }
+      body.space-open #player {
+        left: 8px;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        max-width: calc(100vw - 16px);
+        padding: 0 10px;
+      }
+      body.letter-hidden #stage-view {
+        inset: 56px 8px 152px;
+      }
+      body.letter-hidden #stage .gallery-controls {
+        bottom: max(64px, calc(env(safe-area-inset-bottom) + 58px));
+      }
+    }
+    .photo-upload {
+      position: relative;
+      width: fit-content;
+      cursor: pointer;
+      color: #ffbd45;
+      font-weight: bold;
+    }
+    .photo-upload span {
+      display: block;
+      padding: 8px 10px;
+      border: 1px solid #3c5a92;
+      background: #0b1636;
+    }
+    .photo-upload:hover span,
+    .photo-upload:focus-within span {
+      outline: 1px solid #ffbd45;
+    }
+    .photo-upload input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      opacity: 0;
+    }
+    .photo-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 8px;
+      padding: 0;
+      margin: 8px 0 0;
+      list-style: none;
+    }
+    .photo-list:empty,
+    .photo-mode[hidden] {
+      display: none;
+    }
+    .photo-item {
+      position: relative;
+      min-height: 68px;
+      background: #0b1636;
+      border: 1px solid #3c5a92;
+    }
+    .photo-item img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.3;
+      object-fit: cover;
+    }
+    .photo-item img[hidden] {
+      display: none;
+    }
+    .photo-item p {
+      padding: 38px 5px 5px;
+      margin: 0;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .photo-item button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 34px;
+      min-width: 34px;
+      background: #050b22eb;
+      color: #ffbd45;
+      font-size: 17px;
+    }
+    label small {
+      color: #9fb3d9;
+    }
+    details.attachments {
+      margin-top: 12px;
+      padding: 8px 0;
+      border-block: 1px solid #3c5a92;
+    }
+    summary {
+      cursor: pointer;
+      color: #ffd88a;
+    }
+    .picker {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+    input[type="file"] {
+      padding: 4px;
+      font-size: 13px;
+    }
+    input::file-selector-button {
+      padding: 6px 10px;
+      margin-right: 8px;
+      color: #fff3ba;
+      background: #152750;
+      border: 1px solid #3c5a92;
+      font: inherit;
+      cursor: pointer;
+    }
+    .cue {
+      margin-top: 12px;
+      padding: 8px 12px;
+      background: #0b1636;
+      border: 1px solid #3c5a92;
+    }
+    .cue label {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 12px;
+      margin: 0;
+    }
+    .cue output {
+      color: #fff3ba;
+      font-variant-numeric: tabular-nums;
+    }
+    .cue input[type="range"] {
+      padding: 0;
+      margin: 6px 0 0;
+      min-height: 24px;
+      accent-color: #ffbd45;
+    }
+    .cue button,
+    .remove-audio {
+      height: 38px;
+      padding: 0 6px;
+      color: #ffbd45;
+      font-size: 14px;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .media-note {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #ffb4a0;
+      overflow-wrap: anywhere;
+    }
+    .media-note:empty {
+      display: none;
+    }
+    .file-name {
+      font-size: 13px;
+      color: #9fb3d9;
+      overflow-wrap: anywhere;
+    }
+    .file-name {
+      margin: 6px 0 0;
+    }
+    #share [hidden] {
+      display: none;
+    }
+    #share-url {
+      height: 4.7em;
+      resize: none;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+    }
+    #player {
+      position: fixed;
+      left: 18px;
+      bottom: max(72px, calc(env(safe-area-inset-bottom) + 54px));
+      max-width: min(520px, calc(100vw - 36px));
+      box-sizing: border-box;
+      padding: 4px 10px;
+    }
+    #player .bar {
+      display: flex;
+      align-items: center;
+      gap: 2px 8px;
+      color: #ffd88a;
+    }
+    #player .song {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    #player .bar button {
+      height: 40px;
+      padding: 0 6px;
+      color: #ffbd45;
+      font-size: 14px;
+    }
+    @media (max-width: 899px) {
+      /* Keep the waiting present and the corner buttons clear. */
+      #hint {
+        bottom: max(68px, calc(env(safe-area-inset-bottom) + 58px));
+      }
+      body:not(.space-open):not(:has(#card:not([hidden]))) #player {
+        left: 8px;
+        bottom: auto;
+        top: max(8px, env(safe-area-inset-top));
+        max-width: calc(100vw - 16px);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #hint,
+      #card,
+      #stage {
+        animation: none;
+      }
+    }
+  </style>
+  <main
+    role="img"
+    aria-label="Ông già Noel và tuần lộc bay dưới trăng, qua rừng thông phủ tuyết và người tuyết."
+  >
+    <canvas aria-hidden="true"></canvas>
+    <pre></pre>
+  </main>
+  <section id="stage" hidden aria-label="Ảnh gửi kèm lời chúc">
+    <div id="stage-view"></div>
+    <div class="gallery-controls">
+      <button id="previous-photo" type="button" aria-label="Ảnh trước">
+        [‹]
+      </button>
+      <output class="gallery-position" aria-label="Vị trí ảnh"></output>
+      <button id="next-photo" type="button" aria-label="Ảnh tiếp theo">
+        [›]
+      </button>
+      <button id="toggle-gallery" type="button">[Dừng xoay]</button>
+      <select id="gallery-mode" aria-label="Kiểu hiển thị ảnh"></select>
+      <button id="toggle-letter" type="button">[Ẩn thư]</button>
+    </div>
+  </section>
+  <nav>
+    <button id="wishBtn" title="Tạo lời chúc (G)" aria-label="Tạo lời chúc">
+      [Tạo lời chúc]
+    </button>
+    <button id="tuneBtn" title="Phát nhạc (M)" aria-label="Phát nhạc">
+      [♪]
+    </button>
+    <button id="snowBtn" type="button" aria-pressed="false">[Thêm tuyết]</button>
+    <button id="luckBtn" type="button">[Rút quà]</button>
+    <button id="bellBtn" type="button">[Rung chuông]</button>
+    <button id="themeBtn" type="button">[Chủ đề: Đêm gốc]</button>
+    <button id="play"></button>
+    <button id="full" title="Toàn màn hình (F)" aria-label="Toàn màn hình">
+      [F]
+    </button>
+  </nav>
+  <button id="hint" hidden>[ Bấm vào hộp quà để mở ]</button>
+  <section id="card" class="panel" hidden aria-live="polite">
+    <div class="rule" aria-hidden="true">
+      *~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*
+    </div>
+    <p class="title">~ Giáng sinh an lành ~</p>
+    <p class="to"></p>
+    <p class="msg"></p>
+    <div
+      class="gallery"
+      hidden
+      role="group"
+      aria-label="Ảnh gửi kèm lời chúc"
+      aria-live="off"
+    >
+      <div class="gallery-images"></div>
+    </div>
+    <p class="from"></p>
+    <p class="media-note" role="status"></p>
+    <div class="actions">
+      <button id="copy">[Sao chép link]</button>
+      <button id="again">[Viết lời chúc khác]</button>
+      <button id="close">[Đóng]</button>
+    </div>
+    <div class="rule" aria-hidden="true">
+      *~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*
+    </div>
+  </section>
+  <aside id="player" class="panel" hidden aria-label="Trình phát nhạc">
+    <div class="bar">
+      <span class="song"></span><button id="pause"></button
+      ><button id="mute">[Tắt nhạc]</button>
+    </div>
+    <p class="media-note" role="status"></p>
+    <audio loop></audio>
+  </aside>
+  <dialog id="tune" class="panel">
+    <form method="dialog">
+      <div class="rule" aria-hidden="true">
+        *~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*
+      </div>
+      <h2>Phát nhạc</h2>
+      <div class="music-picker"></div>
+      <div class="actions">
+        <button value="cancel" formnovalidate>[Huỷ]</button>
+        <button value="ok">[Phát]</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="compose" class="panel">
+    <form method="dialog">
+      <div class="rule" aria-hidden="true">
+        *~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*
+      </div>
+      <h2>Gói một lời chúc</h2>
+      <label
+        >Gửi đến
+        <input
+          name="to"
+          maxlength="40"
+          placeholder="Ví dụ: Mọi người"
+          autocomplete="off"
+      /></label>
+      <label
+        >Lời chúc
+        <textarea
+          name="msg"
+          maxlength="400"
+          required
+          placeholder="Chúc một mùa Giáng sinh thật ấm áp, bình an và nhiều niềm vui..."
+        ></textarea>
+      </label>
+      <button id="suggestBtn" type="button">[Gợi ý lời chúc]</button>
+      <label
+        >Người gửi
+        <input
+          name="from"
+          maxlength="40"
+          placeholder="Tên của bạn"
+          autocomplete="off"
+      /></label>
+      <details class="attachments">
+        <summary>Nhạc và ảnh <small>(tuỳ chọn)</small></summary>
+        <div class="music-picker"></div>
+        <label class="photo-upload"
+          ><span>[Thêm ảnh]</span
+          ><input type="file" name="photos" accept="image/*" multiple
+        /></label>
+        <ul class="photo-list" aria-label="Ảnh đã chọn"></ul>
+        <label class="photo-mode" hidden
+          >Kiểu hiển thị ảnh
+          <select name="photoMode"></select>
+        </label>
+        <div class="space-preview" hidden aria-hidden="true"></div>
+        <p class="media-note photo-note" role="status"></p>
+      </details>
+      <div class="actions">
+        <button value="cancel" formnovalidate>[Huỷ]</button>
+        <button value="ok">[Gói quà]</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="share" class="panel" aria-labelledby="share-title">
+    <div class="rule" aria-hidden="true">
+      *~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*~.~*
+    </div>
+    <h2 id="share-title">Quà đã gói</h2>
+    <label id="share-label" for="share-url">Link lời chúc</label>
+    <textarea id="share-url" readonly spellcheck="false"></textarea>
+    <p class="media-note" role="status"></p>
+    <form class="actions" method="dialog">
+      <button id="share-copy" type="button" autofocus>[Sao chép link]</button>
+      <button id="share-download" type="button" hidden>[Tải thiệp HTML]</button>
+      <button value="preview">[Xem quà]</button>
+    </form>
+  </dialog>
+  <template id="music-picker">
+    <fieldset class="picker">
+      <label
+        >Bài Giáng sinh
+        <select class="track"></select
+      ></label>
+      <label
+        >Hoặc tải tệp nhạc
+        <input
+          class="audio-file"
+          type="file"
+          accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.webm"
+      /></label>
+      <p class="file-name" hidden></p>
+      <button class="remove-audio" type="button" hidden>[Bỏ tệp nhạc]</button>
+      <div class="cue" hidden>
+        <label
+          >Phát từ <output class="cue-time"></output>
+          <input
+            class="cue-start"
+            type="range"
+            min="0"
+            max="0"
+            value="0"
+            step="1"
+            disabled
+          />
+        </label>
+        <button class="preview" type="button" disabled>[Nghe thử]</button>
+        <audio preload="none"></audio>
+      </div>
+      <p class="media-note" role="status"></p>
+    </fieldset>
+  </template>
+  <div id="countdown"></div>
+  <canvas id="extraSnow" aria-hidden="true"></canvas>
+  <style>
+    #countdown{position:fixed;top:max(12px,env(safe-area-inset-top));left:14px;color:#ffd87a;pointer-events:none;text-shadow:0 0 6px #000;font-size:13px}
+    #extraSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  </style>
+  <script>
+  (() => {
+    const box = document.getElementById("countdown");
+    function count() {
+      const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+      if (m === 11 && (d === 24 || d === 25)) {
+        box.textContent = d === 24 ? "* Đêm nay là đêm Giáng sinh *" : "* Chúc mừng Giáng sinh! *";
+        return;
+      }
+      const next = new Date(m === 11 && d > 25 ? y + 1 : y, 11, 25);
+      let s = Math.max(0, Math.floor((next - now) / 1000));
+      const p = (n) => String(n).padStart(2, "0");
+      box.textContent = "* Còn " + Math.floor(s / 86400) + " ngày " + p(Math.floor(s / 3600) % 24) +
+        ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60) + " đến Giáng sinh *";
+    }
+    count(); setInterval(count, 1000);
+
+    const wishes = [
+      "Chúc bạn một mùa Giáng sinh an lành, ấm áp bên những người thân yêu.",
+      "Giáng sinh vui vẻ! Mong mọi điều ước của bạn đều thành hiện thực.",
+      "Chúc bạn đêm Noel thật ấm, năm mới thật nhiều niềm vui.",
+      "Mong ông già Noel mang đến cho bạn sức khoẻ, may mắn và bình yên.",
+      "Trời có lạnh, mong lòng bạn luôn ấm. Giáng sinh hạnh phúc nhé!",
+      "Chúc gia đình mình một Giáng sinh sum vầy và đầy tiếng cười."
+    ];
+    let n = Math.floor(Math.random() * wishes.length);
+    document.getElementById("suggestBtn").onclick = () => {
+      const t = document.querySelector('textarea[name="msg"]');
+      t.value = wishes[n++ % wishes.length];
+      t.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+
+    const c = document.getElementById("extraSnow"), g = c.getContext("2d"),
+      btn = document.getElementById("snowBtn");
+    let on = false, frame = 0, flakes = [];
+    function size() { c.width = innerWidth; c.height = innerHeight; }
+    function fall() {
+      g.clearRect(0, 0, c.width, c.height);
+      g.fillStyle = "#fff";
+      for (const f of flakes) {
+        f.y = (f.y + f.v) % c.height;
+        g.font = f.r + "px monospace";
+        g.fillText(f.ch, (f.x * c.width + Math.sin(f.y / 40) * 12), f.y);
+      }
+      frame = requestAnimationFrame(fall);
+    }
+    btn.onclick = () => {
+      on = !on;
+      btn.textContent = on ? "[Bớt tuyết]" : "[Thêm tuyết]";
+      btn.setAttribute("aria-pressed", on);
+      cancelAnimationFrame(frame);
+      g.clearRect(0, 0, c.width, c.height);
+      if (!on) return;
+      size();
+      flakes = Array.from({ length: 140 }, () => ({
+        x: Math.random(), y: Math.random() * c.height, v: 0.4 + Math.random(),
+        r: 8 + Math.random() * 12, ch: "*.+"[Math.floor(Math.random() * 3)]
+      }));
+      fall();
+    };
+    addEventListener("resize", () => { if (on) size(); });
+  })();
+  </script>
+  <div id="luck" role="status" hidden></div>
+  <style>
+    nav{flex-wrap:wrap;justify-content:flex-end;left:18px}
+    #luck{position:fixed;top:48px;left:50%;transform:translateX(-50%);width:min(320px,80vw);padding:12px;text-align:center;background:#0a0f2a;border:1px solid #ffd87a;color:#fff;z-index:5}
+    .spark{position:fixed;pointer-events:none;color:#ffd87a;transition:transform .7s ease-out,opacity .7s}
+  </style>
+  <script>
+  (() => {
+    const gifts = [
+      "Một đôi tất ấm: năm mới đi đâu cũng thuận lợi.",
+      "Một cây kẹo gậy: sắp có tin vui ngọt ngào.",
+      "Một chiếc chuông vàng: có người đang nhớ đến bạn.",
+      "Một ngôi sao: điều bạn mong đang đến gần.",
+      "Một ly cacao nóng: hãy dành một tối thật thảnh thơi.",
+      "Một cành tầm gửi: tình cảm năm mới thêm nồng ấm."
+    ];
+    const luck = document.getElementById("luck");
+    let timer;
+    document.getElementById("luckBtn").onclick = () => {
+      luck.textContent = "* " + gifts[Math.floor(Math.random() * gifts.length)] + " *";
+      luck.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => (luck.hidden = true), 6000);
+    };
+
+    let audio;
+    document.getElementById("bellBtn").onclick = () => {
+      audio ||= new AudioContext();
+      audio.resume();
+      [0, 0.18, 0.36].forEach((delay) => [1568, 2093, 3136].forEach((freq) => {
+        const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime + delay;
+        o.frequency.value = freq;
+        v.gain.setValueAtTime(0.07, t);
+        v.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+        o.connect(v).connect(audio.destination);
+        o.start(t);
+        o.stop(t + 0.6);
+      }));
+    };
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, input, textarea, select, label, dialog")) return;
+      for (let i = 0; i < 8; i++) {
+        const el = document.createElement("span"), a = (i / 8) * Math.PI * 2;
+        el.className = "spark";
+        el.textContent = i % 2 ? "+" : "*";
+        el.style.left = e.clientX + "px";
+        el.style.top = e.clientY + "px";
+        document.body.append(el);
+        el.getBoundingClientRect();
+        el.style.transform = "translate(" + Math.cos(a) * 45 + "px," + Math.sin(a) * 45 + "px)";
+        el.style.opacity = 0;
+        setTimeout(() => el.remove(), 800);
+      }
+    });
+  })();
+  </script>
+  <div id="tint" aria-hidden="true"></div>
+  <style>
+    #tint{position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen}
+  </style>
+  <script>
+  (() => {
+    const themes = [
+      ["Đêm gốc", "none", "none"],
+      ["Cực quang", "hue-rotate(-55deg) saturate(1.4)", "linear-gradient(#0b5c4a66, transparent 60%)"],
+      ["Hoàng hôn ấm", "hue-rotate(140deg) saturate(1.1)", "linear-gradient(transparent 20%, #7a2f1a55 75%, transparent)"],
+      ["Đêm tím mộng", "hue-rotate(45deg) saturate(1.3)", "radial-gradient(circle at 75% 20%, #6a2c8c66, transparent 60%)"],
+      ["Tuyết bạc", "saturate(0.35) brightness(1.2)", "linear-gradient(#8fb4d933, transparent)"]
+    ];
+    let i = 0;
+    const btn = document.getElementById("themeBtn");
+    btn.onclick = () => {
+      i = (i + 1) % themes.length;
+      const [name, filter, glow] = themes[i];
+      const scene = [...document.querySelectorAll("canvas")].filter((c) => c.id !== "extraSnow");
+      scene.forEach((c) => (c.style.filter = filter));
+      document.getElementById("tint").style.background = glow;
+      btn.textContent = "[Chủ đề: " + name + "]";
+    };
+  })();
+  </script>
+  <script>
+    "use strict";
+    const embeddedWish = document.querySelector("#embedded-wish");
+    const pageSource = embeddedWish
+      ? null
+      : "<!doctype html>\n" + document.documentElement.outerHTML;
+    const { sin, cos, PI, min, max, floor, sqrt, abs } = Math;
+    const tau = 2 * PI;
+    const gold = "#ffbd45",
+      cream = "#fff3ba",
+      ice = "#d4f6ff",
+      night = "#050b22";
+    let seed, width, height, backdrop, lights, stars, flakes, dust, scale;
+    // Per-scene geometry the text converter needs: skyline, snow edge and moon.
+    let horizon,
+      snowAt,
+      moonDisc,
+      zone,
+      aura,
+      auraTone,
+      halo,
+      open,
+      solid,
+      lunar,
+      lunarTone;
+    // Letters placed straight onto the grid each frame: sleigh dust, reins, smoke.
+    let trail = [],
+      chimneys = [],
+      snowmanSpan = [0, 0];
+    function random() {
+      seed = (1664525 * seed + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    function layer(w, h) {
+      const el = document.createElement("canvas");
+      el.width = Math.ceil(w);
+      el.height = Math.ceil(h);
+      return el.getContext("2d");
+    }
+    function gradient(g, x, y, a, b, ...colors) {
+      const fill = g.createLinearGradient(x, y, a, b);
+      colors.forEach((color, i) =>
+        fill.addColorStop(i / (colors.length - 1), color),
+      );
+      return fill;
+    }
+    function path(g, color, shape, weight = 0) {
+      const p = new Path2D(shape);
+      if (weight) {
+        g.lineJoin = g.lineCap = "round";
+        g.lineWidth = weight;
+        g.strokeStyle = color;
+        g.stroke(p);
+      } else {
+        g.fillStyle = color;
+        g.fill(p);
+      }
+    }
+    function oval(g, x, y, w, h, color, angle = 0) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.ellipse(x, y, w, h, angle, 0, tau);
+      g.fill();
+    }
+    function ball(g, x, y, r, bright, mid, shade) {
+      const fill = g.createRadialGradient(
+        x - r * 0.32,
+        y - r * 0.42,
+        0,
+        x,
+        y,
+        r,
+      );
+      fill.addColorStop(0, bright);
+      fill.addColorStop(0.62, mid);
+      fill.addColorStop(1, shade);
+      oval(g, x, y, r, r, fill);
+    }
+    function glow(
+      g,
+      x,
+      y,
+      r,
+      color,
+      strength = 1,
+      stretch = 1,
+      blend = "lighter",
+    ) {
+      g.save();
+      g.translate(x, y);
+      g.scale(stretch, 1);
+      const fill = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      fill.addColorStop(0, color);
+      fill.addColorStop(0.25, color + "83");
+      fill.addColorStop(0.6, color + "24");
+      fill.addColorStop(1, color + "00");
+      g.globalAlpha *= strength;
+      g.globalCompositeOperation = blend;
+      g.fillStyle = fill;
+      g.fillRect(-r, -r, r * 2, r * 2);
+      g.restore();
+    }
+    function sparkle(g, x, y, r, col) {
+      g.save();
+      g.translate(x, y);
+      g.scale(r, r);
+      path(
+        g,
+        col,
+        "M0 -1 Q.05 -.08 .72 0 Q.05 .08 0 1 Q-.05 .08 -.72 0 Q-.05 -.08 0 -1",
+      );
+      g.restore();
+    }
+    function glyph(g, char, x, y, size, color) {
+      g.font = "bold " + size + "px monospace";
+      g.fillStyle = color;
+      g.fillText(char, x, y);
+    }
+
+    // A present standing on (x,y). lid=[dx,dy,turn] lifts the lid off, in box units.
+    function gift(g, x, y, w, h, red, ribbon, angle = 0, lid = null) {
+      g.save();
+      g.translate(x, y);
+      g.rotate(angle);
+      g.scale(w / 100, h / 100);
+      g.fillStyle = gradient(g, -50, 0, 50, 0, red, red, "#4b1838");
+      g.fillRect(-47, -92, 94, 92);
+      path(g, ribbon, "M-9 -80 V-2", 10);
+      path(g, cream, "M-48 -70 V-10 M-4 -78 V-4", 3);
+      if (lid === false) {
+        g.restore();
+        return;
+      }
+      if (lid) {
+        g.translate(lid[0], lid[1] - 86);
+        g.rotate(lid[2]);
+        g.translate(0, 86);
+      }
+      g.fillStyle = red;
+      g.fillRect(-52, -97, 104, 22);
+      path(g, ribbon, "M-51 -93 H51 M-9 -96 V-76", 10);
+      path(
+        g,
+        ribbon,
+        "M-8 -96 C-69 -102 -22 -146 -8 -96 C18 -149 55 -100 -8 -96",
+        7,
+      );
+      path(g, cream, "M-4 -96 V-78", 3);
+      g.restore();
+    }
+    function santa() {
+      const g = layer(510, 432);
+      const red = gradient(
+        g,
+        125,
+        113,
+        249,
+        237,
+        "#ff7655",
+        "#f91d36",
+        "#9c082b",
+        "#500e36",
+      );
+      const trim = gradient(
+        g,
+        0,
+        189,
+        0,
+        370,
+        "#fff593",
+        "#ffa126",
+        "#fff7a4",
+        "#cc650a",
+      );
+      const fur = gradient(
+        g,
+        178,
+        131,
+        244,
+        222,
+        "#a0b8de",
+        "#ffffff",
+        "#fff9e6",
+        "#83a6d0",
+      );
+      // A velvet sack, parcels and the padded seat behind him.
+      path(
+        g,
+        gradient(
+          g,
+          16,
+          211,
+          170,
+          180,
+          "#5b3320",
+          "#d2965a",
+          "#a8693a",
+          "#4a2818",
+        ),
+        "M34 254 Q8 169 100 149 L77 101 Q110 115 143 95 L130 146 Q192 168 174 263Z",
+      );
+      path(g, gold, "M94 151 Q114 141 139 145", 10);
+      gift(g, 82, 210, 71, 64, "#007d70", cream, -0.26);
+      gift(g, 136, 201, 57, 72, "#df2655", gold, 0.2);
+      path(g, "#5a321f", "M76 180 Q144 188 180 254 L94 275Z");
+      // Coat, hat, face, beard and a curled moustache.
+      path(g, red, "M138 286 Q143 153 219 138 Q266 131 293 209 L346 305Z");
+      path(g, "#ff583e", "M151 233 Q163 176 194 168", 9);
+      oval(g, 214, 126, 64, 60, fur);
+      oval(
+        g,
+        248,
+        124,
+        56,
+        50,
+        gradient(g, 220, 84, 250, 148, "#e07648", "#ffd198", "#ff8c64"),
+      );
+      path(
+        g,
+        red,
+        "M146 90 Q168 41 129 54 Q96 57 86 99 Q67 39 138 22 Q254 -9 285 92Z",
+      );
+      path(g, "#ff704f", "M103 49 Q172 -6 246 44", 7);
+      path(g, "#b51536", "M141 49 Q179 46 193 65 L157 80Z");
+      ball(g, 85, 101, 22, "#ffffff", ice, "#839bc4");
+      path(
+        g,
+        fur,
+        "M142 78 Q193 45 279 61 Q300 64 297 90 Q222 72 158 112 Q137 114 142 78",
+      );
+      path(g, "#fffceb", "M155 86 Q203 61 273 73", 9);
+      oval(g, 265, 113, 12, 16, "#1d0f1f");
+      oval(g, 269, 107, 3.5, 4, "#fff");
+      path(g, "#fff8df", "M243 95 Q259 83 277 91", 9);
+      oval(g, 238, 139, 19, 13, "#ff6f78");
+      path(
+        g,
+        fur,
+        "M188 121 Q157 149 184 183 Q166 207 209 214 Q214 239 242 229 Q278 245 292 199 Q312 174 298 154 Q252 182 229 153 L211 124Z",
+      );
+      path(
+        g,
+        "#c4d3e9",
+        "M182 159 Q177 187 209 195 M218 218 Q244 230 258 215",
+        7,
+      );
+      oval(g, 268, 173, 17, 12, "#8e1931");
+      path(
+        g,
+        "#fffdf4",
+        "M278 145 Q256 130 230 159 Q249 171 272 157 Q295 174 312 155 Q293 157 278 145",
+      );
+      ball(g, 290, 137, 20, "#ffe0b0", "#ff8a66", "#d4464a");
+      path(
+        g,
+        "#9f1024",
+        "M193 198 Q192 266 283 246 L345 218 L322 179 Q263 210 230 185Z",
+      );
+      path(
+        g,
+        "#fb2635",
+        "M201 192 Q215 244 284 224 L320 200 L301 176 Q254 201 230 180Z",
+      );
+      path(g, "#ff7455", "M222 193 Q254 210 299 188", 6);
+      path(g, "#ae1226", "M229 195 Q270 235 327 187", 49);
+      path(g, "#ff303e", "M226 188 Q271 218 316 182", 32);
+      path(g, "#ff7347", "M239 187 Q261 203 295 192", 6);
+      path(g, fur, "M290 176 L314 219", 26);
+      oval(g, 336, 186, 29, 22, "#037764", -0.4);
+      oval(g, 326, 171, 12, 14, "#04ab80");
+      path(g, "#64dfad", "M334 172 L350 176", 6);
+      // Brass scrollwork, curved body, runners and eight-point inlay.
+      path(
+        g,
+        trim,
+        "M104 341 Q149 365 105 395 M325 330 Q293 378 333 393 M39 395 L393 395 C508 395 511 303 467 318 C448 324 452 349 471 341",
+        17,
+      );
+      path(g, cream, "M51 391 H400 Q482 387 482 333", 4);
+      path(
+        g,
+        gradient(
+          g,
+          200,
+          217,
+          189,
+          359,
+          "#e0405a",
+          "#b8102e",
+          "#8a0a2c",
+          "#420a26",
+        ),
+        "M31 177 C128 209 129 264 262 272 Q373 287 412 212 Q409 361 289 361 L130 361 Q54 362 31 177",
+      );
+      path(
+        g,
+        trim,
+        "M38 198 C2 198 9 164 36 174 C132 205 136 259 262 272 Q372 284 404 216 C436 173 468 237 425 236",
+        13,
+      );
+      path(
+        g,
+        "#ffdb63",
+        "M67 315 Q94 354 136 353 L296 353 Q363 350 389 288",
+        8,
+      );
+      for (const side of [-1, 1]) {
+        g.save();
+        g.translate(225, 311);
+        g.scale(side, 1);
+        path(
+          g,
+          gold,
+          "M30 12 C78 15 114 -28 78 -29 C53 -29 63 0 79 -9 M92 3 Q145 1 153 -40",
+          6,
+        );
+        g.restore();
+      }
+      path(g, cream, "M41 175 Q98 199 156 241 M268 269 Q366 281 405 210", 5);
+      path(g, gold, "M28 203 L28 241", 5);
+      ball(g, 28, 250, 16, cream, gold, "#cf502a");
+      path(g, "#f4522f", "M124 319 Q146 339 187 337", 6);
+      sparkle(g, 225, 311, 37, cream);
+      sparkle(g, 128, 285, 13, cream);
+      sparkle(g, 340, 279, 13, cream);
+      return g.canvas;
+    }
+    function reindeer(phase) {
+      const g = layer(578, 486);
+      g.translate(52, 8);
+      // Thigh, lower leg and hoof rotate around successive joints.
+      function leg(front, far) {
+        const p = phase + (far ? 1.06 : 0) + (front ? 0 : 2.57);
+        const side = front ? 1 : -1;
+        const coat = far ? "#913a25" : "#e88138";
+        g.save();
+        g.translate(front ? 303 : 150, 259);
+        g.rotate((front ? -1.12 : 0.85) + 0.51 * sin(p));
+        path(g, coat, "M-25 0 Q-23 48 -8 85 L10 85 Q20 58 24 0Z");
+        g.translate(0, 81);
+        g.rotate(
+          front ? 1 + 0.75 * sin(p - 0.85) : 0.29 + 0.39 * sin(p - 0.85),
+        );
+        path(g, coat, "M-10 -9 L-7 77 H7 L11 -8Z");
+        g.translate(0, 70);
+        g.rotate(-side * 0.76);
+        path(g, "#ffdfac", "M-8 -5 H9 L11 16 H-11Z");
+        path(g, "#612e37", "M-11 10 H10 L14 33 H-14Z");
+        path(g, "#d4834c", "M-11 32 H12", 5);
+        g.restore();
+      }
+      leg(true, true);
+      leg(false, true);
+      path(g, "#fff2cc", "M144 221 Q92 158 67 192 Q78 241 139 242Z");
+      const coat = gradient(
+        g,
+        213,
+        194,
+        225,
+        307,
+        "#ffe399",
+        "#ed9748",
+        "#b95329",
+        "#6f2330",
+      );
+      path(
+        g,
+        coat,
+        "M112 269 Q87 198 158 194 Q265 209 308 177 L361 102 L396 166 Q360 284 304 298 Q244 313 189 295 Q130 330 112 269",
+      );
+      path(
+        g,
+        gradient(g, 320, 200, 362, 228, "#bf4b21", "#ffe09a", "#fff0d1"),
+        "M371 139 L410 159 Q383 186 398 198 L377 194 L382 212 Q355 220 352 263 L312 278 Q345 219 371 139",
+      );
+      leg(false, false);
+      leg(true, false);
+      path(
+        g,
+        "#ffd38c",
+        "M121 221 Q143 190 185 208 M200 209 Q284 220 313 185",
+        6,
+      );
+      for (let i = 0; i < 6; i++)
+        oval(g, 143 + i * 12, 222 + sin(i * 4) * 7, 4, 4, "#ffe2a4");
+      path(g, "#c2122b", "M309 169 Q332 194 381 203 M254 210 L264 300", 23);
+      path(g, gold, "M306 172 Q332 197 378 205 M249 212 L259 297", 5);
+      path(g, "#72142b", "M109 251 Q191 265 255 243 Q303 226 330 182", 13);
+      path(g, "#ffab54", "M110 250 Q191 264 255 241 Q303 225 330 182", 5);
+      ball(g, 119, 251, 10, cream, gold, "#a14217");
+      path(g, "#be1529", "M253 238 Q304 225 320 182", 12);
+      for (let i = 0; i < 5; i++) oval(g, 256 + i, 221 + 17 * i, 4, 5, cream);
+      for (let i = 0; i < 4; i++)
+        oval(g, 318 + i * 14, 177 + i * 8, 4, 4, cream);
+      ball(g, 355, 212, 16, cream, gold, "#9c4c13");
+      path(g, "#673321", "M345 216 H365", 4);
+      const horn = gradient(g, 0, -105, 0, 0, "#fff5cb", "#ffcf7c", "#b65f31");
+      for (let side = 0; side < 2; side++) {
+        g.save();
+        g.translate(348 + 42 * side, 119);
+        g.rotate(side * 0.31);
+        const branch =
+          "M0 0 Q-33 -20 -78 -30 T-155 -95 M-75 -30 Q-108 -52 -103 -103 M-40 -21 Q-64 -54 -50 -84 M-123 -58 L-163 -62";
+        path(g, "#763921", branch, 17);
+        path(g, horn, branch, 11);
+        g.restore();
+      }
+      path(g, "#df8037", "M376 121 Q336 75 290 107 Q306 148 368 147Z");
+      path(g, "#ffd7a1", "M352 129 L311 110 Q333 140 352 129");
+      path(
+        g,
+        gradient(g, 388, 85, 400, 175, "#ffd581", "#ef9842", "#ac4c23"),
+        "M345 134 Q343 83 392 86 Q424 87 443 120 L487 132 Q494 184 431 178 Q355 183 345 134",
+      );
+      oval(g, 451, 151, 42, 24, "#ffd698");
+      path(g, "#72311c", "M439 159 Q450 169 466 157", 5);
+      oval(g, 406, 120, 15, 18, "#fff3d6");
+      oval(g, 410, 120, 10, 15, "#22182b");
+      oval(g, 413, 116, 4, 5, "#fff");
+      path(g, "#6c2a26", "M390 98 Q405 88 419 99", 5);
+      ball(g, 487, 133, 21, "#ffe4ae", "#ff3133", "#b80b31");
+      return g.canvas;
+    }
+    function snowman() {
+      const g = layer(450, 570);
+      path(
+        g,
+        "#703c31",
+        "M173 370 L65 286 L35 210 M58 267 L12 250 M299 343 L376 266 L432 213 M386 256 L390 217",
+        14,
+      );
+      path(g, "#e19a57", "M160 350 L68 281 L37 215 M314 317 L431 209", 5);
+      ball(g, 224, 401, 144, "#ffffff", "#e9f7ff", "#a8c4ea");
+      ball(g, 221, 207, 103, "#ffffff", "#eef9ff", "#b1cbec");
+      g.save();
+      g.translate(222, 151);
+      g.rotate(-0.16);
+      path(
+        g,
+        gradient(g, -80, 0, 80, 0, "#1c2b52", "#485480", "#0e1531", "#142245"),
+        "M-77 -4 L-97 -122 Q-7 -145 94 -122 L82 -2Z",
+      );
+      path(g, "#ee2134", "M-83 -36 Q-7 -23 84 -36", 32);
+      path(g, "#16213f", "M-133 -6 Q-10 15 131 -6", 31);
+      path(
+        g,
+        ice,
+        "M-93 -120 Q-33 -140 92 -121 M-128 -18 L-86 -12 M83 -13 L129 -19",
+        10,
+      );
+      oval(g, 91, -59, 29, 12, "#03866a", -0.72);
+      oval(g, 63, -66, 24, 11, "#32b879", 1.2);
+      for (const x of [62, 84])
+        ball(g, x, -44, 12, "#ffa78c", "#ff2638", "#ac1635");
+      g.restore();
+      for (const x of [161, 237]) {
+        oval(g, x + (x < 200 ? -14 : 22), 228, 21, 13, "#ff8f8f");
+        oval(g, x, 194, 16, 21, "#0b0f24");
+        oval(g, x + 4, 187, 6, 6, "#fff");
+      }
+      for (let i = -3; i <= 3; i++)
+        oval(g, 198 + i * 16, 262 - i * i * 2.4, 7, 7, "#121a38");
+      path(g, "#ed7626", "M205 209 Q225 229 201 236 L103 231Z");
+      path(g, "#ffab3d", "M199 213 L111 230 L205 225Z");
+      for (let i = 0; i < 3; i++)
+        ball(g, 199, 365 + 54 * i, 13, "#506189", "#192144", "#090f23");
+      path(
+        g,
+        "#b10831",
+        "M268 299 Q310 345 396 306 M264 293 Q245 367 294 405",
+        42,
+      );
+      path(
+        g,
+        "#ff3841",
+        "M268 295 Q310 334 396 297 M264 292 Q254 365 298 396",
+        23,
+      );
+      path(g, "#fff5bb", "M363 297 L372 335 M256 382 L289 355", 10);
+      path(g, "#b5062d", "M130 283 Q206 325 310 270", 46);
+      path(g, "#ff3441", "M130 271 Q206 313 310 258", 23);
+      return g.canvas;
+    }
+    // The aurora curtain at horizontal position u (0..1): top, bottom, strength.
+    function auroraBand(u) {
+      const y =
+        height *
+        ((width < height ? 0.47 : 0.35) +
+          0.1 * sin(7 * u + 0.7) +
+          0.036 * cos(12 * u) +
+          0.018 * sin(26 * u));
+      return [
+        y - height * (0.29 + 0.04 * sin(27 * u)),
+        y + height * 0.03,
+        0.34 + 0.24 * cos(9 * u),
+      ];
+    }
+    function sky(g) {
+      g.fillStyle = gradient(
+        g,
+        0,
+        0,
+        0,
+        height * 0.76,
+        "#020516",
+        "#07132c",
+        "#102755",
+        "#387398",
+      );
+      g.fillRect(0, 0, width, height);
+      for (let x = 0; x < width; x += 2) {
+        const u = x / width;
+        const [top, bottom, strength] = auroraBand(u);
+        g.globalAlpha =
+          strength * (0.66 + 0.15 * sin(98 * u) + random() * 0.19);
+        g.fillStyle = gradient(
+          g,
+          0,
+          top,
+          0,
+          bottom,
+          "#33359400",
+          "#42429944",
+          "#0acfc784",
+          "#65fbdc00",
+        );
+        g.fillRect(x, 0, 2, bottom);
+      }
+      g.globalAlpha = 1;
+      const r = min(height * 0.098, width * 0.145),
+        x = width * 0.784,
+        y = height * (width < height ? 0.13 : 0.193);
+      glow(g, x, y, r * 3.2, "#86ccff", 0.16);
+      // The moon itself is drawn letter by letter in convertFrame. These draws
+      // only keep the random sequence, so stars and trees stay where they were.
+      for (let i = 0; i < 560; i++) random();
+      moonDisc = [x, y, r];
+      stars = Array.from({ length: floor((width * height) / 2400) }, () => [
+        random() * width,
+        random() * height * 0.6,
+        random() ** 7,
+        random() * tau,
+      ]);
+    }
+    // Midpoint displacement gives each mountain its own snowline and shadow.
+    function ridge(x0, y0, x1, y1, roughness, heights) {
+      if (x1 - x0 <= 1) {
+        heights[x0] = y0;
+        return;
+      }
+      const x = floor((x0 + x1) * 0.5);
+      const y = (y0 + y1) * 0.5 + (random() - 0.5) * roughness;
+      ridge(x0, y0, x, y, roughness * 0.59, heights);
+      ridge(x, y, x1, y1, roughness * 0.59, heights);
+    }
+    function mountainRange(g) {
+      const cols = Math.ceil(width / 5);
+      horizon = new Float32Array(cols).fill(height);
+      for (let row = 0; row < 3; row++) {
+        const ridgeLine = [];
+        const peaks = [
+          0.51, 0.45, 0.58, 0.56, 0.65, 0.53, 0.48, 0.57, 0.43, 0.55, 0.51,
+        ];
+        for (let i = 0; i < 10; i++) {
+          const y = (k) => height * (peaks[(k + row * 3) % 10] + row * 0.068);
+          ridge(
+            floor((i * cols) / 10),
+            y(i),
+            floor(((i + 1) * cols) / 10),
+            y(i + 1),
+            height * 0.063,
+            ridgeLine,
+          );
+        }
+        const haze = gradient(
+          g,
+          0,
+          0.5 * height,
+          0,
+          0.79 * height,
+          ["#102344", "#0b1e3a", "#08182e"][row],
+          ["#46739b", "#2e547e", "#14365b"][row],
+        );
+        g.fillStyle = haze;
+        ridgeLine.forEach((y, i) => {
+          g.fillRect(i * 5, y, 5, height - y);
+          horizon[i] = min(horizon[i], y);
+        });
+        ridgeLine.forEach((y, i) => {
+          const sunny = ridgeLine[max(i - 3, 0)] < y;
+          const length =
+            height * (0.006 + 0.079 * random() ** 2) * (sunny ? 1 : 0.35);
+          for (let d = 0; d < length; d += 7) {
+            g.globalAlpha = (1 - d / length) * (0.58 - row * 0.14);
+            glyph(
+              g,
+              sunny ? "\\" : "/",
+              i * 5,
+              y + d + 5,
+              9,
+              sunny ? "#71b1df" : "#3972a0",
+            );
+          }
+        });
+        g.globalAlpha = 1;
+      }
+    }
+    function fir(g, x, y, h, near) {
+      g.save();
+      g.translate(x, y);
+      g.scale(h / 200, h / 200);
+      const shade = near ? "#040c21" : "#081b36";
+      for (let j = 0; j < 12; j++) {
+        const top = -199 + j * 14,
+          size = (11 + j * 3.6) * (0.8 + 0.4 * random());
+        for (let side of [-1, 1]) {
+          for (let i = 0; i < 8; i++) {
+            const w = side * size * (0.55 + 0.45 * random());
+            const b = top + 14 + random() * 16;
+            g.beginPath();
+            g.moveTo(0, top - 4);
+            g.quadraticCurveTo(w * 0.7, b, w, b - 3);
+            g.lineTo(w * 0.4, b + 7);
+            g.lineTo(0, b + 7);
+            g.fillStyle = shade;
+            g.fill();
+            if (i === 7)
+              for (let k = 1; k < 9; k++)
+                glyph(
+                  g,
+                  "*",
+                  (w * k) / 9,
+                  top + ((b - top) * k) / 9 + random() * 4,
+                  7,
+                  near ? "#33618a" : "#24496c",
+                );
+          }
+        }
+      }
+      g.restore();
+    }
+    function chalet(g, x, y, s, tower) {
+      chimneys.push([x + 45 * s, y - 124 * s, s]);
+      const scene = g;
+      g = layer(190, 270);
+      g.translate(80, 261);
+      const slate = "#152541",
+        snow = "#82b4db";
+      const roof = gradient(g, 0, -100, 0, -41, snow, "#375077", "#203255");
+      path(g, slate, "M-62 -42 L-18 -110 L20 -55 L86 -55 V0 H-62Z");
+      path(g, "#281f37", "M-59 0 V-48 L-18 -105 L22 -46 V0Z");
+      path(g, roof, "M-18 -106 H54 L96 -46 H22Z");
+      path(g, "#5d809e", "M36 -89 V-118 H53 V-82Z");
+      path(g, ice, "M33 -120 H57 M-68 -44 L-18 -110 H54", 6);
+      path(g, snow, "M-18 -108 L22 -44 H94", 8);
+      for (let i = -54; i < 89; i += 9)
+        glyph(g, "+", i, -42 + 3 * sin(i * 0.18), 8, gold);
+      if (tower) {
+        path(g, "#2f3756", "M-38 -74 V-152 H3 V-74Z");
+        path(g, "#09132c", "M-45 -148 L-17 -226 L10 -148Z");
+        path(g, snow, "M-45 -147 L-17 -226", 5);
+        path(g, cream, "M-17 -249 V-219 M-26 -240 H-8", 4);
+        glow(g, -17, -240, 27, gold, 0.55);
+        ball(g, -17, -126, 13, cream, gold, "#de722a");
+        path(g, night, "M-17 -135 V-125 L-12 -123", 3);
+      }
+      for (const a of [-44, -17, 8, 40, 68]) {
+        const h = a === -17 ? 33 : 19;
+        const top = a === -17 ? -34 : -30;
+        g.fillStyle = gradient(g, a, top, a, top + h, cream, "#ff8821");
+        g.fillRect(a - 7, top, 14, h);
+        g.fillStyle = "#6b3d2b";
+        g.fillRect(a - 1, top, 2, h);
+        g.fillRect(a - 7, top + 7, 14, 2);
+        glow(g, a, top + 9, 44, "#ff8b25", 0.5);
+      }
+      oval(g, -17, -64, 7, 9, cream);
+      glow(g, -17, -64, 33, gold, 0.61);
+      const texture = g.canvas;
+      scene.drawImage(texture, x - 80 * s, y - 261 * s, 190 * s, 270 * s);
+      glow(scene, x, y - 22 * s, 62 * s, "#ff9522", 0.26, 1.6);
+      glow(scene, x, y, 19 * s, "#ff9832", 0.27, 3);
+    }
+    function village(g) {
+      const s = min(width / 1480, height / 1100);
+      const center = width * (width < height ? 0.568 : 0.535);
+      const ground = height * (width < height ? 0.703 : 0.765);
+      for (let i = 0; i < 85; i++) {
+        const x = random() * width;
+        fir(g, x, ground, height * (0.05 + random() * 0.132), false);
+      }
+      for (const [dx, dy, size] of [
+        [-267, -14, 0.58],
+        [-186, -4, 0.84],
+        [175, -22, 0.57],
+        [266, -20, 0.91],
+        [85, 2, 0.84],
+        [-76, 4, 0.54],
+        [0, 0, 1],
+      ]) {
+        if (width < height && dx > 100) continue;
+        chalet(g, center + dx * s, ground + dy * s, size * s, dx === 0);
+        if (dx === -186 || dx === 175)
+          fir(
+            g,
+            center + (dx + 67) * s,
+            ground + 6 * s,
+            (dx > 0 ? 147 : 128) * s,
+            true,
+          );
+      }
+      const bank = (snowAt = (x) =>
+        ground +
+        height * (0.009 * cos((14 * x) / width) - 0.032 * (x / width - 0.42)));
+      for (let x = 0; x < width; x += 4) {
+        const y = bank(x);
+        g.fillStyle = gradient(
+          g,
+          0,
+          y,
+          0,
+          height,
+          "#6997bd",
+          "#284f7f",
+          "#163364",
+          "#0a173a",
+        );
+        g.fillRect(x, y, 4, height - y);
+      }
+      // The warm track widens as it approaches the viewer.
+      for (let y = ground; y < height; y += 3) {
+        const f = (y - ground) / (height - ground);
+        const x = center + sin(f * 6.3 - 0.4) * width * (0.012 + 0.1 * f);
+        const r = (15 + 175 * f * f) * s;
+        g.fillStyle = gradient(
+          g,
+          x - r,
+          y,
+          x + r,
+          y,
+          "#98ddff00",
+          "#ffe8c559",
+          "#9bcdff00",
+        );
+        g.fillRect(x - r, y, r * 2, 3);
+        for (let i = 0; i < 6; i++)
+          glyph(g, "~", x + (random() * 2 - 1) * r, y, 9, "#ffdb9744");
+      }
+      for (let i = 0; i < (width * height) / 440; i++) {
+        const x = random() * width,
+          y = bank(x) + random() * height * 0.23;
+        glyph(
+          g,
+          random() < 0.8 ? "." : "-",
+          x,
+          y,
+          10,
+          random() < 0.86 ? "#6eade055" : "#d8faffaa",
+        );
+      }
+      for (const side of [1, -1]) {
+        for (let i = 3; i >= 0; i--) {
+          const x = side === 1 ? width - i * width * 0.029 : i * width * 0.029;
+          fir(
+            g,
+            x,
+            height * (0.874 - 0.04 * i),
+            min(width * 0.46, height * 0.47) * (1 - 0.2 * i),
+            true,
+          );
+        }
+      }
+      for (let i = 0; i < 7; i++) {
+        const f = 0.13 * i + 0.062;
+        if (width < height && i % 2 === 0) continue;
+        const x =
+          center +
+          sin(f * 6.3 - 0.4) * width * (0.012 + 0.1 * f) +
+          (i % 2 ? 1 : -1) * (43 + 199 * f * f) * s;
+        const y = ground + (height - ground) * f;
+        const h = (18 + 45 * f) * s;
+        g.fillStyle = night;
+        g.fillRect(x - 2, y - h, 4, h);
+        // Painted over the snow, not added to it, so the lamp stays amber.
+        glow(g, x, y - h, h * 0.62, "#ffb040", 0.95, 1, "source-over");
+        glow(g, x, y - h, h * 1.1, "#ff9628", 0.3);
+        oval(g, x, y - h, h * 0.123, h * 0.16, cream);
+        glow(g, x, y, h * 0.47, "#ff9532", 0.31, 3);
+      }
+    }
+    function groundShadow(g, x, y, w) {
+      g.save();
+      g.translate(x, y);
+      g.scale(1, 0.155);
+      const shade = g.createRadialGradient(0, 0, 0, 0, 0, w);
+      shade.addColorStop(0, "#010720ff");
+      shade.addColorStop(0.6, "#031028b0");
+      shade.addColorStop(1, "#07113500");
+      oval(g, 0, 0, w, w, shade);
+      g.restore();
+      glow(g, x, y, w * 0.24, "#77d9ff", 0.057, 5);
+    }
+    function tree(g, x, y, s, mask) {
+      // Project drooping branches and spiral lights from a tapered crown.
+      // Nearer branches overlap the tips behind them, as in Video Christmas.
+      const crown = layer(640, 800);
+      const ox = 320,
+        oy = 98;
+      for (let j = 27; j >= 0; j--) {
+        const t = (j + 1) / 28,
+          radius = 244 * t ** 0.85;
+        const count = 9 + floor(t * 18);
+        const tips = Array.from({ length: count }, (_, i) => {
+          const a = (i * tau) / count + j * 2.4;
+          return { x: cos(a), z: sin(a), r: radius * (0.82 + random() * 0.27) };
+        }).sort((a, b) => a.z - b.z);
+        for (const tip of tips) {
+          const start = oy + t * 552;
+          const end = start + tip.r * (0.17 + 0.13 * tip.z);
+          const reach = ox + tip.x * tip.r;
+          const shade =
+            tip.z > 0.58 ? "#038254" : tip.z > 0 ? "#046451" : "#063833";
+          crown.fillStyle = gradient(
+            crown,
+            ox,
+            start,
+            reach,
+            end,
+            "#042528",
+            shade,
+          );
+          crown.beginPath();
+          crown.moveTo(ox, start - 31);
+          crown.quadraticCurveTo((ox + reach) * 0.5, end + 5, reach, end - 9);
+          crown.lineTo(reach + 11, end + 8);
+          crown.lineTo(ox, end + 9);
+          crown.fill();
+          for (let k = 0; k < 26; k++) {
+            const f = 0.45 + 0.55 * random();
+            const a = ox + tip.x * tip.r * f,
+              b = start + (end - start) * f + random() * 19 - 10;
+            crown.fillStyle =
+              k % 7 === 0 ? "#b4e0e7" : random() > 0.6 ? "#23af74" : shade;
+            crown.fillRect(a, b, 5 + random() * 7, 6);
+          }
+        }
+      }
+      const bulbs = [];
+      for (let i = 0; i < 780; i++) {
+        const t = 0.075 + (0.91 * i) / 780,
+          a = tau * 5.3 * t;
+        if (sin(a) < -0.04) continue;
+        const px = ox + cos(a) * 244 * t ** 0.85,
+          py = oy + t * 582 + 30 * sin(a) * t;
+        oval(crown, px, py, 5, 4, gold);
+        if (i % 9 === 0) bulbs.push([px, py]);
+      }
+      for (let i = 0; i < 42; i++) {
+        const t = 0.08 + 0.9 * sqrt(i / 42),
+          a = i * 2.4;
+        const px = ox + cos(a) * 211 * t,
+          py = oy + t * 597;
+        const color = ["#ff2b39", "#ffaf25", "#ff344c", "#4edcff"][i % 4];
+        ball(crown, px, py, 11 + random() * 8, "#fff4c7", color, "#751332");
+        oval(crown, px - 4, py - 5, 4, 4, cream);
+      }
+      for (let i = 0; i < 70; i++) {
+        const t = 0.09 + 0.89 * sqrt(random());
+        bulbs.push([ox + (random() - 0.5) * 412 * t, oy + t * 593]);
+      }
+      for (let i = 0; i < 10; i++) {
+        const a = (i * PI) / 5,
+          b = a + PI / 5,
+          r = i % 2 ? 23 : 54,
+          r2 = i % 2 ? 54 : 23;
+        crown.fillStyle = i % 2 ? "#ffc42d" : "#fff4a9";
+        crown.beginPath();
+        crown.moveTo(ox, oy - 16);
+        crown.lineTo(ox + sin(a) * r, oy - 16 - cos(a) * r);
+        crown.lineTo(ox + sin(b) * r2, oy - 16 - cos(b) * r2);
+        crown.fill();
+      }
+      groundShadow(g, x, y, 278 * s);
+      g.drawImage(crown.canvas, x - ox * s, y - 762 * s, 640 * s, 800 * s);
+      mask.drawImage(crown.canvas, x - ox * s, y - 762 * s, 640 * s, 800 * s);
+      for (const [px, py] of bulbs)
+        lights.push([x + (px - ox) * s, y + (py - 762) * s, s, random() * tau]);
+      glow(g, x, y - 680 * s, 123 * s, "#ffad27", 0.68);
+      sparkle(g, x, y - 680 * s, 26 * s, cream);
+      glow(g, x, y, 88 * s, "#ff9d29", 0.29, 3);
+    }
+    function lantern(g, x, y, s) {
+      g.save();
+      g.translate(x, y);
+      g.scale(s, s);
+      path(g, "#aa7738", "M0 0 Q-68 -39 -63 46", 7);
+      path(g, "#1b1429", "M-106 65 L-63 30 L-20 65 L-32 138 H-99Z");
+      path(g, "#ffc24a", "M-96 68 H-33 L-45 122 H-85Z");
+      path(g, "#92421f", "M-74 66 L-70 125 M-49 66 L-55 125", 6);
+      glow(g, -64, 93, 92, "#ffa030", 0.9, 1, "source-over");
+      glow(g, -64, 93, 150, "#ff9726", 0.32);
+      path(g, "#fff0b0", "M-84 80 H-46 L-52 112 H-78Z");
+      g.restore();
+    }
+    // A steady pseudo-random value per cell, so textures do not flicker.
+    function hash(a, b) {
+      const v = sin(a * 12.9898 + b * 78.233) * 43758.5453;
+      return v - floor(v);
+    }
+    // The moon's dark seas: a few broad soft patches, as on the real moon.
+    const maria = [
+      [-0.34, -0.3, 0.34, 0.6],
+      [0.08, -0.4, 0.24, 0.5],
+      [-0.46, 0.14, 0.28, 0.55],
+      [0.22, 0.02, 0.22, 0.45],
+      [-0.06, 0.4, 0.2, 0.4],
+      [0.44, -0.14, 0.17, 0.4],
+      [-0.14, -0.04, 0.15, 0.35],
+    ];
+    // Brightness of the moon at (ux,uy), in moon radii from its centre.
+    function moonTone(ux, uy, d, col, row) {
+      let mare = 0;
+      for (const [bx, by, br, strength] of maria) {
+        const q = 1 - Math.hypot(ux - bx, uy - by) / br;
+        if (q > 0) mare += strength * q * q * (3 - 2 * q);
+      }
+      mare = min(0.75, mare);
+      const light = 1 + 0.07 * (-ux - uy);
+      return min(
+        1,
+        (1 - 0.22 * d ** 4) * (1 - 0.5 * mare) * light - hash(col, row) * 0.05,
+      );
+    }
+    // One value per character cell: which zone it is in (0 sky, 1 land, 2 snow),
+    // how strongly the aurora lights it, and its distance from the moon.
+    function fields() {
+      const n = columns * rows;
+      zone = new Uint8Array(n);
+      aura = new Float32Array(n);
+      auraTone = new Float32Array(n);
+      halo = new Float32Array(n);
+      lunar = new Float32Array(n);
+      lunarTone = new Float32Array(n);
+      open = new Uint8Array(n);
+      solid = new Uint8Array(n);
+      const [mx, my, mr] = moonDisc;
+      for (let row = 0; row < rows; row++)
+        for (let col = 0; col < columns; col++) {
+          const i = row * columns + col;
+          const x = (col + 0.5) * cellWidth,
+            y = (row + 0.5) * cellHeight;
+          const sky =
+            y <
+            horizon[min(horizon.length - 1, floor(x / 5))] - cellHeight * 0.5;
+          zone[i] = sky ? 0 : y > snowAt(x) + cellHeight ? 2 : 1;
+          if (!sky) continue;
+          const [top, bottom, strength] = auroraBand(x / width);
+          const f = (y - top) / (bottom - top);
+          if (f > 0 && f < 1) {
+            aura[i] = strength * (f < 0.67 ? f / 0.67 : (1 - f) / 0.33) ** 1.3;
+            auraTone[i] = f;
+          }
+          const ux = (x - mx) / mr,
+            uy = (y - my) / mr,
+            d = Math.hypot(ux, uy);
+          lunar[i] = min(
+            1,
+            max(0, ((1 - d) * mr) / ((cellWidth + cellHeight) * 0.5) + 0.5),
+          );
+          if (lunar[i] > 0) lunarTone[i] = moonTone(ux, uy, d, col, row);
+          halo[i] = d > 1 && d < 2.5 ? ((2.5 - d) / 1.5) ** 2 : 0;
+        }
+    }
+    function build() {
+      seed = 1225;
+      const ratio = innerWidth / innerHeight;
+      height = Math.round(min(2200, max(1080, 970 / ratio)));
+      width = Math.round(height * ratio);
+      resizeGrid();
+      const g = layer(width, height);
+      sky(g);
+      mountainRange(g);
+      chimneys = [];
+      village(g);
+      fields();
+      const base = height * 0.903;
+      const mobile = ratio < 1;
+      lights = [];
+      // The mask marks the characters: those cells are drawn as solid figures.
+      const mask = layer(width, height);
+      tree(
+        g,
+        width * (mobile ? 0.288 : 0.19),
+        base,
+        min(height * 0.000745, width * 0.001),
+        mask,
+      );
+      const s = min(height * 0.0006, width * 0.00088);
+      const left = width * (mobile ? 0.75 : 0.81) - 225 * s;
+      const top = base - 530 * s;
+      groundShadow(g, left + 222 * s, base, 185 * s);
+      g.drawImage(friend, left, top, 450 * s, 570 * s);
+      mask.drawImage(friend, left, top, 450 * s, 570 * s);
+      snowmanSpan = [left + 10 * s, left + 440 * s];
+      lantern(g, left + 36 * s, top + 213 * s, s);
+      glow(g, left + 86 * s, base, 80 * s, "#ffac53", 0.21, 2);
+      const landscape = layer(columns * 2, rows * 2);
+      landscape.imageSmoothingQuality = "high";
+      landscape.drawImage(g.canvas, 0, 0, columns * 2, rows * 2);
+      backdrop = landscape.canvas;
+      const small = layer(columns * 2, rows * 2);
+      small.drawImage(mask.canvas, 0, 0, columns * 2, rows * 2);
+      const alpha = small.getImageData(0, 0, columns * 2, rows * 2).data;
+      still = new Uint8Array(alpha.length / 4);
+      for (let j = 0; j < still.length; j++) still[j] = alpha[j * 4 + 3];
+      scale = min(height * 0.0008, width * 0.00095);
+      flakes = Array.from({ length: floor((width * height) / 5100) }, () => [
+        random() * width,
+        random() * height,
+        random(),
+        random() * tau,
+      ]);
+      dust = Array.from({ length: 320 }, () => [
+        random(),
+        random() - 0.5,
+        random(),
+      ]);
+    }
+    // Where the sleigh is at time t: position, size and tilt.
+    function pose(t) {
+      const distance = width + scale * 1590;
+      const progress =
+        ((width / 2 + scale * (width < height ? 612 : 496)) / distance +
+          t / 19) %
+        1;
+      const x = progress * distance - scale * 1080;
+      const overTree = Math.exp(
+        -(((x + scale * 260 - width * 0.19) / (scale * 431)) ** 2),
+      );
+      // The sleigh approaches from behind the treetop and grows as it passes.
+      const approach =
+        (width < height ? 0.52 : 1) /
+        (1 + Math.exp((x + scale * 30 - width * 0.202) / (scale * 98)));
+      const size = scale * (1 - 0.21 * approach);
+      const bank = -0.113 + 0.034 * cos(t * 1.6) + 0.057 * approach;
+      const altitude =
+        height *
+          ((width < height * 0.6 ? 0.205 : 0.165) +
+            0.029 * sin(tau * progress - 1.6)) +
+        scale * (8 * sin(t * 3) - 86 * overTree);
+      const y = max(altitude, height * 0.033 + size * (40 - 785 * sin(bank)));
+      return { x, y, size, bank, speed: distance / 19 };
+    }
+    // A point of the sleigh sprite, in scene coordinates.
+    function onSleigh({ x, y, size, bank }, px, py) {
+      const cb = cos(bank) * size,
+        sb = sin(bank) * size;
+      return [x + px * cb - py * sb, y + px * sb + py * cb];
+    }
+    function fly(t) {
+      const { x, y, size, bank } = pose(t);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size, size);
+      ctx.rotate(bank);
+      const at = (px, py) => onSleigh({ x, y, size, bank }, px, py);
+      trail = [];
+      for (const [initial, shift, kind] of dust) {
+        const f = (initial + t * 0.49) % 1,
+          fade = (1 - f) * 0.94;
+        if (fade < 0.12) continue;
+        const [sx, sy] = at(
+          85 - f * 550,
+          383 + shift * (21 + f * 132) + 22 * sin(f * 7 + t * 2),
+        );
+        const c =
+          kind > 0.45 && kind <= 0.96 ? [255, 189, 69] : [255, 243, 186];
+        trail.push([
+          sx,
+          sy,
+          kind > 0.96 ? "*" : kind > 0.78 ? "+" : ".",
+          c[0] * fade,
+          c[1] * fade,
+          c[2] * fade,
+        ]);
+      }
+      const phase = t * 5.1 + 0.6,
+        lift = 16 * sin(phase);
+      for (const offset of [0, 17]) {
+        let last = null;
+        for (let i = 0; i <= 48; i++) {
+          const f = i / 48;
+          const point = at(
+            342 + 336 * f,
+            187 + offset * (1 - f * 0.82) + 38 * sin(f * PI) + f * (lift + 52),
+          );
+          if (last) {
+            const slope =
+              (point[1] - last[1]) /
+              cellHeight /
+              ((point[0] - last[0]) / cellWidth);
+            trail.push([
+              point[0],
+              point[1],
+              slope > 0.45 ? "\\" : slope < -0.45 ? "/" : "-",
+              255,
+              171,
+              78,
+            ]);
+          }
+          last = point;
+        }
+      }
+      const stride =
+        gallop[floor((phase / tau) * gallop.length) % gallop.length];
+      ctx.drawImage(rider, 0, 0);
+      ctx.drawImage(stride, 504, -22 + lift);
+      figures.setTransform(ctx.getTransform());
+      figures.drawImage(rider, 0, 0);
+      figures.drawImage(stride, 504, -22 + lift);
+      glow(ctx, 1043, 119 + lift, 69, "#ff2820", 0.87);
+      glow(ctx, 29, 248, 46, "#ffbd37", 0.54);
+      ctx.restore();
+    }
+    // Santa hands out presents: every few seconds one is tossed from the sack,
+    // tumbles down, bounces in the snow, waits a while and then sparkles away.
+    // Everything follows from t, so pausing and resizing keep it consistent.
+    const wrapping = [
+      ["#e8264f", gold],
+      ["#0f9a83", cream],
+      ["#2f6fe4", "#ffd23f"],
+      ["#8b3fd9", cream],
+      ["#ff9c23", "#e8193f"],
+      ["#f4f4f4", "#e8193f"],
+      ["#1f9b4a", "#ff3348"],
+    ];
+    function presents(t) {
+      const every = 1.15,
+        fall = 2.6,
+        rest = 6,
+        life = fall + rest + 0.6;
+      const gravity = height * 0.3;
+      const drawn = [];
+      for (
+        let k = max(0, floor((t - life) / every));
+        k <= floor(t / every);
+        k++
+      ) {
+        const t0 = k * every,
+          age = t - t0;
+        if (age < 0 || quiet.some(([a, b]) => t0 >= a && t0 < b)) continue;
+        let seed = (k * 2654435761 + 40503) >>> 0;
+        const next = () =>
+          (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
+        const sleigh = pose(t0);
+        const [x0, y0] = onSleigh(sleigh, 105 + 40 * next(), 165);
+        if (x0 < width * 0.04 || x0 > width * 0.93) continue;
+        // It lands somewhere on the snow field; nearer gifts look bigger.
+        const depth = next();
+        const ground = snowAt(x0);
+        const yLand = ground + (height * 0.95 - ground) * (0.12 + 0.78 * depth);
+        const vx = sleigh.speed * (0.22 + 0.2 * next()),
+          vy = -height * (0.05 + 0.04 * next());
+        const T = (-vy + sqrt(vy * vy + 2 * gravity * (yLand - y0))) / gravity;
+        const [box, ribbon] = wrapping[floor(next() * wrapping.length)];
+        const w = scale * (52 + 20 * next()) * (0.8 + 0.6 * depth),
+          h = w * (0.75 + 0.35 * next());
+        const settle = (next() - 0.5) * 0.35,
+          spin = (next() < 0.5 ? -1 : 1) * (2.4 + 2 * next());
+        const sway = next() * tau;
+        if (age > life) continue;
+        // Never land on the snowman.
+        const xLand = x0 + vx * T + w * 0.35 * sin(T * 3.2 + sway);
+        if (
+          xLand > snowmanSpan[0] - w * 0.6 &&
+          xLand < snowmanSpan[1] + w * 0.6
+        )
+          continue;
+        const falling = min(age, T);
+        let x =
+          x0 +
+          vx * falling +
+          w * 0.35 * sin(falling * 3.2 + sway) * min(1, falling);
+        let y = y0 + vy * falling + 0.5 * gravity * falling * falling;
+        let angle = settle + spin * (T - falling) * 0.35;
+        let grow = min(1, 0.35 + age * 2.6);
+        if (age < T) {
+          // Gold sparkles trail behind the tumbling present.
+          for (let i = 1; i < 5; i++) {
+            const back = max(0, falling - i * 0.07);
+            const fade = (1 - i / 5) * 0.9;
+            trail.push([
+              x0 + vx * back + w * 0.35 * sin(back * 3.2 + sway) * min(1, back),
+              y0 + vy * back + 0.5 * gravity * back * back - h * 0.5,
+              i % 2 ? "." : "*",
+              255 * fade,
+              200 * fade,
+              90 * fade,
+            ]);
+          }
+        } else {
+          const u = age - T;
+          if (u < 0.5) y -= h * 0.38 * abs(sin((u / 0.5) * PI)) * (1 - u / 0.5);
+          if (u < 0.55) {
+            // A puff of snow where it lands.
+            for (let i = 0; i < 9; i++) {
+              const a = PI * (0.08 + (0.84 * i) / 8),
+                r = w * (0.35 + 1.5 * u);
+              const fade = (1 - u / 0.55) * 235;
+              trail.push([
+                x + cos(a) * r,
+                yLand - sin(a) * r * 0.55,
+                i % 3 ? "." : "*",
+                fade * 0.9,
+                fade,
+                fade * 1.1,
+              ]);
+            }
+          }
+          const leave = age - (T + rest);
+          if (leave > 0) {
+            // Picked up: it shrinks into a burst of gold stars.
+            grow *= max(0, 1 - leave / 0.6);
+            for (let i = 0; i < 10; i++) {
+              const a = (i * tau) / 10 + k,
+                r = w * (0.3 + 2.2 * leave);
+              const fade = (1 - leave / 0.6) * 255;
+              trail.push([
+                x + cos(a) * r,
+                y - h * 0.6 + sin(a) * r * 0.7,
+                i % 2 ? "+" : "*",
+                fade,
+                fade * 0.82,
+                fade * 0.35,
+              ]);
+            }
+          }
+        }
+        if (grow <= 0.02) continue;
+        drawn.push({
+          x,
+          y,
+          w: w * grow,
+          h: h * grow,
+          angle,
+          box,
+          ribbon,
+          landed: age >= T,
+          yLand,
+        });
+      }
+      drawn.sort((a, b) => a.yLand - b.yLand);
+      figures.setTransform(ctx.getTransform());
+      for (const g of drawn) {
+        if (g.landed) {
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          oval(
+            ctx,
+            g.x,
+            g.yLand + g.h * 0.04,
+            g.w * 0.62,
+            g.h * 0.12,
+            "#020a1c",
+          );
+          ctx.restore();
+        }
+        for (const target of [ctx, figures])
+          gift(target, g.x, g.y, g.w, g.h, g.box, g.ribbon, g.angle);
+      }
+    }
+    // The wish present: one big golden gift that carries the user's message.
+    // wish = {to, msg, from, t0, fromSleigh, landed, opened, closed} (times in s).
+    // Closing the card puts the lid back on; the box stays and can be opened again.
+    let wish = null,
+      quiet = [];
+    const wishFall = 2.4;
+    function wishGeometry() {
+      const w = min(width * 0.1, height * 0.15),
+        h = w * 0.82;
+      const land = [width * 0.5, height * (width < height ? 0.86 : 0.885)];
+      const start = wish.fromSleigh
+        ? onSleigh(pose(wish.t0), 125, 165)
+        : [width * 0.62, -h * 2];
+      return { w, h, land, start };
+    }
+    function wishScene(t) {
+      if (!wish) return;
+      const { w, h, land, start } = wishGeometry();
+      const age = t - wish.t0;
+      let x = land[0],
+        y = land[1],
+        angle = 0,
+        grow = 1,
+        lid = null;
+      const shut =
+        wish.opened == null && wish.closed != null ? t - wish.closed : Infinity;
+      const top = () => [x, y - h * 0.95];
+      if (age < wishFall) {
+        // A slow, swaying fall with a ribbon of golden sparkles behind it.
+        const u = max(0, age) / wishFall;
+        const along = (v) => [
+          start[0] +
+            (land[0] - start[0]) * v * v * (3 - 2 * v) +
+            w * 0.3 * sin(v * 7) * (1 - v),
+          start[1] + (land[1] - start[1]) * v * v,
+        ];
+        [x, y] = along(u);
+        angle = 0.5 * sin(u * 9) * (1 - u);
+        grow = 0.45 + 0.55 * u;
+        for (let i = 1; i < 9; i++) {
+          const [px, py] = along(max(0, u - i * 0.018));
+          const fade = (1 - i / 9) * 255;
+          trail.push([
+            px + (i % 2 ? -1 : 1) * w * 0.12,
+            py - h * 0.6,
+            i % 3 ? "." : "*",
+            fade,
+            fade * 0.8,
+            fade * 0.35,
+          ]);
+        }
+      } else {
+        const u = age - wishFall;
+        wish.landed = true;
+        if (u < 0.5) {
+          y -= h * 0.3 * abs(sin((u / 0.5) * PI)) * (1 - u / 0.5);
+          for (let i = 0; i < 11; i++) {
+            const a = PI * (0.06 + (0.88 * i) / 10),
+              r = w * (0.4 + 1.6 * u),
+              fade = (1 - u / 0.5) * 240;
+            trail.push([
+              x + cos(a) * r,
+              land[1] - sin(a) * r * 0.5,
+              i % 3 ? "." : "*",
+              fade * 0.9,
+              fade,
+              fade * 1.1,
+            ]);
+          }
+        } else if (wish.opened == null && shut > 0.6) {
+          // Waiting to be opened: a little hop now and then, stars circling it.
+          const b = (u - 0.5) % 2.4;
+          if (b < 0.45) y -= h * 0.16 * sin((b / 0.45) * PI);
+          angle = b < 0.45 ? 0.06 * sin((b / 0.45) * tau) : 0;
+          for (let i = 0; i < 6; i++) {
+            const a = t * 1.7 + (i * tau) / 6;
+            const twinkle = 0.55 + 0.45 * sin(t * 5 + i * 2);
+            trail.push([
+              x + cos(a) * w * 0.85,
+              y - h * 0.7 + sin(a) * h * 0.55,
+              i % 2 ? "+" : "*",
+              255 * twinkle,
+              215 * twinkle,
+              110 * twinkle,
+            ]);
+          }
+        }
+        if (u > 0.6 && wish.opened == null && hint.hidden && shut > 0.6)
+          hint.hidden = false;
+      }
+      if (wish.opened != null) {
+        const u = t - wish.opened;
+        // The lid flies off, spinning, then bursts into stars.
+        if (u < 1.1) lid = [70 * u, -(340 * u - 120 * u * u), 2.6 * u];
+        else lid = false;
+        if (u >= 1.1 && u < 1.5) {
+          const [lx, ly] = [x + w * 0.7 * 1.1, y - h * (0.86 + 2.2)];
+          for (let i = 0; i < 8; i++) {
+            const a = (i * tau) / 8,
+              r = w * (0.1 + 0.8 * (u - 1.1)),
+              fade = (1 - (u - 1.1) / 0.4) * 255;
+            trail.push([
+              lx + cos(a) * r,
+              ly + sin(a) * r * 0.7,
+              i % 2 ? "+" : "*",
+              fade,
+              fade * 0.85,
+              fade * 0.4,
+            ]);
+          }
+        }
+        // Light pours out of the open box.
+        if (u > 0.12) {
+          const reach = min(1, (u - 0.12) / 0.6),
+            [bx, by] = top();
+          for (let i = 0; i < 11; i++) {
+            const a = -PI * (0.18 + (0.64 * i) / 10) + 0.04 * sin(t * 2 + i);
+            const length = w * (1.1 + 0.9 * hash(i, 7)) * reach;
+            const slope = sin(a) / cellHeight / (cos(a) / cellWidth);
+            const ch =
+              abs(slope) > 2.4
+                ? "|"
+                : abs(slope) < 0.4
+                  ? "-"
+                  : slope < 0
+                    ? "/"
+                    : "\\";
+            for (let d = w * 0.2; d < length; d += min(cellWidth, cellHeight)) {
+              const fade =
+                (1 - d / length) *
+                (0.6 + 0.4 * sin(t * 4 + i + d * 0.05)) *
+                255;
+              if (fade > 30)
+                trail.push([
+                  bx + cos(a) * d,
+                  by + sin(a) * d,
+                  ch,
+                  fade,
+                  fade * 0.86,
+                  fade * 0.45,
+                ]);
+            }
+          }
+          if (u < 1.2) {
+            // Confetti
+            for (let i = 0; i < 26; i++) {
+              const a = -PI * (0.1 + 0.8 * hash(i, 3)),
+                v = w * (1.6 + 2.4 * hash(i, 5));
+              const px = bx + cos(a) * v * u,
+                py = by + sin(a) * v * u + w * 2.4 * u * u;
+              const c = [
+                [255, 70, 90],
+                [255, 200, 70],
+                [90, 230, 170],
+                [120, 180, 255],
+                [255, 245, 200],
+              ][i % 5];
+              const fade = 1 - u / 1.2;
+              trail.push([
+                px,
+                py,
+                "*+o."[i % 4],
+                c[0] * fade,
+                c[1] * fade,
+                c[2] * fade,
+              ]);
+            }
+          }
+        }
+      }
+      if (shut < 0.5) {
+        const k = 1 - shut / 0.5;
+        lid = [24 * k, -150 * k * k, 0.5 * k];
+      }
+      const glowing =
+        wish.landed && wish.opened == null
+          ? 0.35 + 0.15 * sin(t * 3)
+          : wish.opened != null
+            ? 0.55
+            : 0.2;
+      glow(ctx, x, y - h * 0.55, w * 1.5, "#ffad2c", glowing);
+      if (wish.landed) {
+        ctx.save();
+        ctx.globalAlpha = 0.6;
+        oval(
+          ctx,
+          x,
+          land[1] + h * 0.03,
+          w * 0.66 * grow,
+          h * 0.13 * grow,
+          "#020a1c",
+        );
+        ctx.restore();
+      }
+      if (grow <= 0.02) return;
+      figures.setTransform(ctx.getTransform());
+      for (const target of [ctx, figures])
+        gift(target, x, y, w * grow, h * grow, "#d8173a", gold, angle, lid);
+    }
+    function hitsWish(clientX, clientY) {
+      if (!wish || !wish.landed || wish.opened != null) return false;
+      const { w, h, land } = wishGeometry();
+      const x = (clientX / innerWidth) * width,
+        y = (clientY / innerHeight) * height;
+      return (
+        abs(x - land[0]) < w * 0.75 &&
+        y > land[1] - h * 1.7 &&
+        y < land[1] + h * 0.25
+      );
+    }
+    // The picture is a plain-text frame. Each pixel of the colour map tints
+    // one character. Spaces and the gaps between strokes always stay black.
+    const scene = document.querySelector("main");
+    const frame = document.querySelector("pre");
+    const colors = document
+      .querySelector("canvas")
+      .getContext("2d", { alpha: false });
+    const ctx = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true });
+    // Same size as ctx: where the moving sleigh and reindeer are, this frame.
+    const figures = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true });
+    let columns, rows, grid, tint, cellWidth, cellHeight, still;
+    function resizeGrid() {
+      columns = Math.round(max(118, min(310, innerWidth / 5.7)));
+      rows = Math.round(max(73, min(174, (columns * height) / width / 1.42)));
+      const bounds = scene.getBoundingClientRect();
+      frame.textContent = "M".repeat(columns);
+      frame.style.transform = "none";
+      const textWidth = frame.getBoundingClientRect().width;
+      frame.style.transform =
+        "scale(" +
+        bounds.width / textWidth +
+        "," +
+        bounds.height / (rows * 16) +
+        ")";
+      colors.canvas.width = columns;
+      colors.canvas.height = rows;
+      tint = colors.createImageData(columns, rows);
+      grid = new Uint8Array((columns + 1) * rows);
+      cellWidth = width / columns;
+      cellHeight = height / rows;
+      ctx.canvas.width = columns * 2;
+      ctx.canvas.height = rows * 2;
+      ctx.setTransform(2 / cellWidth, 0, 0, 2 / cellHeight, 0, 0);
+      ctx.imageSmoothingQuality = "high";
+      figures.canvas.width = columns * 2;
+      figures.canvas.height = rows * 2;
+    }
+    const decode = new TextDecoder();
+    const ramp = " .:;-=+x*o#%MW@";
+    // A small ordered pattern softens changes in the dark sky and on the snow.
+    const dither = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    function brightness(data, i) {
+      return max(data[i], data[i + 1], data[i + 2]);
+    }
+    // A figure cell keeps its true colour and one letter per material, so
+    // Santa, the reindeer, the tree and the snowman read as solid shapes.
+    function figureCell(data, i, stride, k0, k1, k2, k3, cov, index, row, col) {
+      const w0 = k0 + 1,
+        w1 = k1 + 1,
+        w2 = k2 + 1,
+        w3 = k3 + 1,
+        ws = w0 + w1 + w2 + w3;
+      const j1 = i + 4,
+        j2 = i + stride,
+        j3 = i + stride + 4;
+      const r =
+        (data[i] * w0 + data[j1] * w1 + data[j2] * w2 + data[j3] * w3) / ws;
+      const g =
+        (data[i + 1] * w0 +
+          data[j1 + 1] * w1 +
+          data[j2 + 1] * w2 +
+          data[j3 + 1] * w3) /
+        ws;
+      const b =
+        (data[i + 2] * w0 +
+          data[j1 + 2] * w1 +
+          data[j2 + 2] * w2 +
+          data[j3 + 2] * w3) /
+        ws;
+      const hi = max(r, g, b),
+        lo = min(r, g, b),
+        lum = 0.3 * r + 0.59 * g + 0.11 * b,
+        sat = hi > 0 ? (hi - lo) / hi : 0;
+      let hue = 0;
+      if (hi > lo)
+        hue =
+          60 *
+          (hi === r
+            ? ((g - b) / (hi - lo) + 6) % 6
+            : hi === g
+              ? (b - r) / (hi - lo) + 2
+              : (r - g) / (hi - lo) + 4);
+      let ch;
+      if (lum < 27) ch = " ";
+      else if (cov < 0.5) ch = lum > 140 ? "o" : "+";
+      else if (sat < 0.3) ch = "@";
+      else if (hue < 14 || hue > 325) ch = "#";
+      else if (hue < 40) ch = lum > 170 && sat < 0.48 ? "O" : "%";
+      else if (hue < 72) ch = "8";
+      else if (hue < 175) ch = "&";
+      else ch = "@";
+      // Lift dark colours a little but keep their order: a deep red sleigh
+      // must stay darker than Santa's bright coat.
+      const boost = min(250 / max(hi, 1), 1.5 - hi / 510);
+      // Pale greys are snow, fur and beard: lift them towards a clean white.
+      const white =
+        sat < 0.34 && lum > 105 ? min(0.62, (lum - 105) / 150 + 0.2) : 0;
+      grid[index + row] = ch.charCodeAt(0);
+      tint.data[index * 4] = r * boost + (255 - r * boost) * white;
+      tint.data[index * 4 + 1] = g * boost + (255 - g * boost) * white;
+      tint.data[index * 4 + 2] = b * boost + (255 - b * boost) * white;
+      tint.data[index * 4 + 3] = 255;
+      open[index] = 0;
+      solid[index] = 1;
+    }
+    function convertFrame(t) {
+      const data = ctx.getImageData(0, 0, columns * 2, rows * 2).data;
+      const moving = figures.getImageData(0, 0, columns * 2, rows * 2).data;
+      const rgb = tint.data;
+      const stride = columns * 8;
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < columns; col++) {
+          const i = 2 * row * stride + 8 * col;
+          const p = i >> 2,
+            q = (i + stride) >> 2;
+          const k0 = max(moving[i + 3], still[p]),
+            k1 = max(moving[i + 7], still[p + 1]);
+          const k2 = max(moving[i + stride + 3], still[q]),
+            k3 = max(moving[i + stride + 7], still[q + 1]);
+          const cov = (k0 + k1 + k2 + k3) / 1020;
+          if (cov > 0.18) {
+            figureCell(
+              data,
+              i,
+              stride,
+              k0,
+              k1,
+              k2,
+              k3,
+              cov,
+              row * columns + col,
+              row,
+              col,
+            );
+            continue;
+          }
+          const a = brightness(data, i),
+            b = brightness(data, i + 4);
+          const c = brightness(data, i + stride),
+            d = brightness(data, i + stride + 4);
+          const peak = max(a, b, c, d);
+          const level = (a + b + c + d) * 0.16 + peak * 0.36;
+          const dx = a + c - b - d,
+            dy = a + b - c - d;
+          const strongest =
+            i +
+            (peak === a
+              ? 0
+              : peak === b
+                ? 4
+                : peak === c
+                  ? stride
+                  : stride + 4);
+          const index = row * columns + col;
+          const red = data[strongest],
+            green = data[strongest + 1],
+            blue = data[strongest + 2];
+          const noise = dither[(row % 4) * 4 + (col % 4)];
+          const area = zone[index];
+          const cold = blue > red * 1.36 && green < blue * 0.9;
+          let gain = level > 145 ? 1.38 : 1.74;
+          let ch = ramp[min(14, floor(level / 17))];
+          let sky = false;
+          if (cold && level < 205) {
+            const amount = level + noise * 2 - 16;
+            if (area === 0) {
+              ch =
+                amount < 77
+                  ? " "
+                  : amount < 96
+                    ? "."
+                    : amount < 120
+                      ? ":"
+                      : "~";
+              gain = 1.05;
+              sky = true;
+            } else if (area === 2 && level > 83) {
+              ch =
+                amount < 92
+                  ? " "
+                  : amount < 125
+                    ? "."
+                    : amount < 166
+                      ? "-"
+                      : amount < 189
+                        ? "~"
+                        : "=";
+              gain = 1.24;
+            } else {
+              ch =
+                amount < 52
+                  ? " "
+                  : amount < 77
+                    ? "."
+                    : amount < 97
+                      ? ":"
+                      : amount < 133
+                        ? "+"
+                        : "*";
+              if (abs(dx) + abs(dy) > 65) ch = dx * dy > 0 ? "/" : "\\";
+              gain = 1.3;
+            }
+          } else if (red < 48 && green < 98 && area === 0) {
+            ch = level + noise * 2 < 90 ? " " : ".";
+            gain = 1.12;
+            sky = true;
+          } else if (abs(dx) + abs(dy) > 155 && level < 170) {
+            if (abs(dx) > 2 * abs(dy)) ch = "|";
+            else if (abs(dy) > 2 * abs(dx)) ch = dy > 0 ? "-" : "_";
+            else ch = dx * dy > 0 ? "/" : "\\";
+          } else if (level > 192) {
+            if (red > green * 1.5) ch = green < 100 ? "#" : "%";
+            else if (green > red * 1.3) ch = "&";
+            else if (blue < red * 0.64) ch = "M";
+            else ch = level > 244 ? "@" : "W";
+          }
+          if (red > 148 && green > red * 0.62 && blue < red * 0.54) {
+            ch = level > 186 ? "M" : level > 140 ? "#" : "+";
+            gain = 1.77;
+          }
+          let R = red * gain,
+            G = green * gain,
+            B = blue * gain;
+          const moon = halo[index],
+            disc = lunar[index];
+          if (disc > 0.25) {
+            // The moon: one even letter, soft round edge, seas shown by colour.
+            const tone = lunarTone[index],
+              k = min(1, max(0, (0.97 - tone) / 0.28));
+            const edge = disc < 0.62;
+            ch = edge ? "o" : "@";
+            const m = edge ? 0.82 : 1;
+            R = (255 - 100 * k) * m;
+            G = (248 - 92 * k) * m;
+            B = (222 - 62 * k) * m;
+            sky = false;
+          } else if (sky) {
+            // Aurora curtains: vertical rays that drift and breathe over time.
+            let v = aura[index];
+            if (v > 0) {
+              const wave =
+                0.5 +
+                0.5 *
+                  sin(col * 0.21 - t * 1.1 + 2.4 * sin(col * 0.037 + t * 0.29));
+              v = v * (0.3 + 1.25 * wave) + (noise - 7.5) * 0.012;
+              if (v > 0.13) {
+                ch = v > 0.6 ? "|" : v > 0.42 ? "!" : v > 0.27 ? ":" : ".";
+                const f = auraTone[index],
+                  k = min(1, max(0, (f - 0.25) / 0.4));
+                const m = min(1.25, 0.4 + v);
+                R = (175 - 140 * k) * m;
+                G = (95 + 160 * k) * m;
+                B = (255 - 75 * k) * m;
+              }
+            }
+            // A soft round halo: dots thin out with distance from the moon.
+            if (moon > 0 && (ch === " " || ch === ".")) {
+              const n = hash(col, row);
+              if (n < moon * 0.8) {
+                ch = moon > 0.6 && n < moon * 0.4 ? ":" : ".";
+                const m = 0.3 + 0.7 * moon;
+                R = 238 * m;
+                G = 236 * m;
+                B = 212 * m;
+              }
+            }
+          }
+          open[index] = sky;
+          solid[index] = 0;
+          grid[index + row] = ch.charCodeAt(0);
+          rgb[index * 4] = R;
+          rgb[index * 4 + 1] = G;
+          rgb[index * 4 + 2] = B;
+          rgb[index * 4 + 3] = 255;
+        }
+        grid[(row + 1) * (columns + 1) - 1] = 10;
+      }
+    }
+    function mark(x, y, symbol, r, g, b, behind = false) {
+      const col = floor(x / cellWidth),
+        row = floor(y / cellHeight);
+      if (col < 0 || col >= columns || row < 0 || row >= rows) return;
+      const index = row * columns + col;
+      // Behind marks only show through open sky, never over the moon or Santa.
+      if (behind && !open[index]) return;
+      grid[index + row] = symbol.charCodeAt(0);
+      tint.data[index * 4] = r;
+      tint.data[index * 4 + 1] = g;
+      tint.data[index * 4 + 2] = b;
+    }
+    function render(t) {
+      figures.setTransform(1, 0, 0, 1, 0, 0);
+      figures.clearRect(0, 0, columns * 2, rows * 2);
+      ctx.drawImage(backdrop, 0, 0, width, height);
+      for (const [x, y, s, p] of lights) {
+        const pulse = 0.58 + 0.42 * cos(t * 2.6 + p);
+        glow(ctx, x, y, 29 * s, "#ffb631", 0.68 * pulse);
+        sparkle(ctx, x, y, s * (6 + pulse * 11), cream);
+      }
+      fly(t);
+      presents(t);
+      wishScene(t);
+      convertFrame(t);
+      for (const [x, y, k, phase] of stars) {
+        const pulse = 125 + 75 * sin(t * 1.6 + phase);
+        const light = pulse + 80 * k;
+        const col = floor(x / cellWidth),
+          row = floor(y / cellHeight);
+        // Faint stars stay hidden behind the aurora; bright ones shine through.
+        if (k < 0.5 && grid[row * (columns + 1) + col] !== 32) continue;
+        mark(
+          x,
+          y,
+          k > 0.84 ? "+" : ".",
+          light * 0.84,
+          light,
+          light * 1.3,
+          true,
+        );
+        if (k > 0.97 && pulse > 130) {
+          mark(x - cellWidth, y, "-", 90, 130, 178, true);
+          mark(x + cellWidth, y, "-", 90, 130, 178, true);
+          mark(x, y - cellHeight, "|", 90, 130, 178, true);
+          mark(x, y + cellHeight, "|", 90, 130, 178, true);
+        }
+      }
+      for (const [x, y, z, p] of flakes) {
+        const dx = (x + width + 14 * t + 29 * sin(p + t * 0.81)) % width;
+        const dy = (y + t * (28 + z * z * 117)) % height;
+        const light = 126 + 134 * z;
+        const col = floor(dx / cellWidth),
+          row = floor(dy / cellHeight);
+        if (col < 0 || col >= columns || row < 0 || row >= rows) continue;
+        const under = grid[row * (columns + 1) + col];
+        if (under === 32 || under === 46 || under === 58) {
+          mark(
+            dx,
+            dy,
+            z > 0.87 ? "*" : z > 0.69 ? "+" : ".",
+            light * 0.84,
+            light,
+            light * 1.2,
+          );
+        } else {
+          // In front of a solid letter, a flake only brightens it: a small
+          // flake glyph there would punch a dark hole in Santa or the tree.
+          const k = (row * columns + col) * 4,
+            mix = 0.18 + 0.3 * z;
+          tint.data[k] += (light * 0.9 - tint.data[k]) * mix;
+          tint.data[k + 1] += (light - tint.data[k + 1]) * mix;
+          tint.data[k + 2] += (light * 1.1 - tint.data[k + 2]) * mix;
+        }
+      }
+      meteor(t);
+      // Dust and reins: drawn as letters, never over Santa, the sleigh or a deer.
+      for (const [x, y, ch, r, g, b] of trail) {
+        const col = floor(x / cellWidth),
+          row = floor(y / cellHeight);
+        if (
+          col < 0 ||
+          col >= columns ||
+          row < 0 ||
+          row >= rows ||
+          solid[row * columns + col]
+        )
+          continue;
+        mark(x, y, ch, r, g, b);
+      }
+      // Chimney smoke: puffs that rise, drift with the wind and fade.
+      chimneys.forEach(([cx, cy, s], n) => {
+        for (let k = 0; k < 10; k++) {
+          const f = (t * 0.16 + k / 10 + n * 0.37) % 1;
+          const px = cx + (f * 70 + 10 * sin(f * 6 + t * 0.7 + n)) * s,
+            py = cy - f * 165 * s;
+          const light = (1 - f) ** 0.8 * 215;
+          if (light < 28) continue;
+          const pair = f > 0.4;
+          for (const side of pair ? [-0.5, 0.5] : [0]) {
+            const col = floor((px + side * cellWidth) / cellWidth),
+              row = floor(py / cellHeight);
+            if (
+              col < 0 ||
+              col >= columns ||
+              row < 0 ||
+              row >= rows ||
+              solid[row * columns + col]
+            )
+              continue;
+            const ch = pair ? (side < 0 ? "(" : ")") : f < 0.15 ? "." : "o";
+            mark(
+              px + side * cellWidth,
+              py,
+              ch,
+              light * 0.86,
+              light * 0.92,
+              light * 1.1,
+            );
+          }
+        }
+      });
+      colors.putImageData(tint, 0, 0);
+      frame.textContent = decode.decode(grid.subarray(0, grid.length - 1));
+    }
+    // Every few seconds a shooting star crosses a random part of the sky.
+    function meteor(t) {
+      const period = 6.7,
+        life = 1.15;
+      const cycle = floor(t / period),
+        age = t - cycle * period;
+      if (age > life) return;
+      let s = (cycle * 2654435761 + 97) >>> 0;
+      const next = () => (s = (1664525 * s + 1013904223) >>> 0) / 4294967296;
+      const dir = next() < 0.5 ? 1 : -1;
+      const x0 = width * (dir > 0 ? 0.04 + 0.45 * next() : 0.5 + 0.45 * next()),
+        y0 = height * (0.03 + 0.16 * next());
+      const vx = dir * width * (0.32 + 0.12 * next()),
+        vy = height * (0.1 + 0.12 * next());
+      const fade = sin((PI * age) / life);
+      const hx = x0 + vx * age,
+        hy = y0 + vy * age;
+      // The trail glyph follows the slope as it looks in character cells.
+      const slope = vy / cellHeight / (abs(vx) / cellWidth);
+      const trail =
+        slope < 0.4 ? "-" : slope > 2.5 ? "|" : dir > 0 ? "\\" : "/";
+      const speed = Math.hypot(vx / cellWidth, vy / cellHeight);
+      for (let k = 14; k >= 0; k--) {
+        const back = (k / speed) * 0.9;
+        const light = fade * (1 - k / 15) ** 1.4 * 255;
+        mark(
+          hx - vx * back,
+          hy - vy * back,
+          k ? trail : "*",
+          light,
+          light * 0.96,
+          light * 0.82 + 40 * fade,
+          true,
+        );
+      }
+    }
+    const rider = santa(),
+      friend = snowman();
+    const gallop = Array.from({ length: 32 }, (_, i) =>
+      reindeer((i * tau) / 32),
+    );
+    const play = document.querySelector("#play"),
+      full = document.querySelector("#full");
+    let sceneCovered = false;
+    const nav = document.querySelector("nav");
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let time = 0,
+      last = 0,
+      timer,
+      request;
+    function tick(now) {
+      if (!last || now - last >= 1000 / 30 - 1) {
+        if (last) time += (now - last) / 1000;
+        last = now;
+        if (!sceneCovered) render(time);
+      }
+      request = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(request);
+      play.textContent = paused ? "[>]" : "[||]";
+      play.title = paused ? "Phát (Space)" : "Tạm dừng (Space)";
+      play.setAttribute("aria-label", play.title);
+      last = 0;
+      if (!paused && !document.hidden) request = requestAnimationFrame(tick);
+    }
+    function show() {
+      nav.classList.remove("quiet");
+      clearTimeout(timer);
+      timer = setTimeout(() => nav.classList.add("quiet"), 2300);
+    }
+    play.onclick = () => {
+      paused = !paused;
+      sync();
+    };
+    if (!document.fullscreenEnabled) full.hidden = true;
+    full.onclick = () =>
+      document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen();
+    document.onfullscreenchange = () => {
+      full.title = document.fullscreenElement
+        ? "Thoát toàn màn hình (F)"
+        : "Toàn màn hình (F)";
+      full.setAttribute("aria-label", full.title);
+    };
+    // ---- Wishes: write one, Santa delivers it, open the box to read it. ----
+    const hint = document.querySelector("#hint"),
+      card = document.querySelector("#card");
+    const compose = document.querySelector("#compose"),
+      form = compose.querySelector("form");
+    const share = document.querySelector("#share"),
+      shareURL = share.querySelector("#share-url");
+    const shareLabel = share.querySelector("#share-label"),
+      shareNote = share.querySelector(".media-note");
+    const shareCopy = share.querySelector("#share-copy"),
+      shareDownload = share.querySelector("#share-download");
+    const wishBtn = document.querySelector("#wishBtn"),
+      copy = document.querySelector("#copy");
+    let typing;
+    // ---- Music selection, previews and playback. ----
+    const tracks = new Map([
+      [
+        "last-christmas",
+        {
+          title: "Last Christmas · Wham!",
+          start: 17,
+          file: "Last Christmas.mp3",
+        },
+      ],
+      [
+        "all-i-want-for-christmas-is-you",
+        {
+          title: "All I Want for Christmas Is You · Mariah Carey",
+          start: 82,
+          file: "All I Want For Christmas Is You.mp3",
+        },
+      ],
+      [
+        "santa-tell-me",
+        {
+          title: "Santa Tell Me · Ariana Grande",
+          start: 10,
+          file: "Santa Tell Me.mp3",
+        },
+      ],
+      ["snowman", { title: "Snowman · Sia", start: 33, file: "Snowman.mp3" }],
+      [
+        "mistletoe",
+        {
+          title: "Mistletoe · Justin Bieber",
+          start: 64,
+          file: "Mistletoe.mp3",
+        },
+      ],
+      [
+        "feliz-navidad",
+        {
+          title: "Feliz Navidad · José Feliciano",
+          start: 36,
+          file: "Feliz Navidad.mp3",
+        },
+      ],
+      [
+        "jingle-bell-rock",
+        {
+          title: "Jingle Bell Rock · Bobby Helms",
+          start: 7,
+          file: "Jingle Bell Rock.mp3",
+        },
+      ],
+      [
+        "hoa-nhip-giang-sinh",
+        {
+          title: "Hòa Nhịp Giáng Sinh · MIN",
+          start: 6,
+          file: "Hòa Nhịp Giáng Sinh.mp3",
+        },
+      ],
+      [
+        "bai-thanh-ca-buon",
+        {
+          title: "Bài Thánh Ca Buồn · Đàm Vĩnh Hưng & Thái Châu",
+          start: 124,
+          file: "Bài Thánh Ca Buồn.mp3",
+        },
+      ],
+      [
+        "hai-mua-noel",
+        { title: "Hai Mùa Noel", start: 100, file: "Hai Mùa Noel.mp3" },
+      ],
+    ]);
+    const trackPath = (id) =>
+      "assets/music/" + encodeURIComponent(tracks.get(id)?.file || id + ".mp3");
+    // Tracks whose file is not in assets/music stay listed, but cannot be picked.
+    let missingTracks;
+    const findMissingTracks = () =>
+      (missingTracks ??=
+        location.protocol === "file:" || embeddedWish
+          ? Promise.resolve([])
+          : Promise.all(
+              [...tracks.keys()].map((id) =>
+                fetch(trackPath(id), { method: "HEAD" }).then(
+                  (r) => (r.status === 404 ? id : null),
+                  () => null,
+                ),
+              ),
+            ).then((ids) => ids.filter(Boolean)));
+    const trackTitle = (music) =>
+      tracks.get(music.id)?.title ||
+      music.title ||
+      music.file?.name ||
+      "Nhạc đính kèm";
+    const timeLabel = (seconds) =>
+      floor(seconds / 60) + ":" + String(floor(seconds % 60)).padStart(2, "0");
+    const lastCue = (duration) => max(0, Math.ceil(duration) - 1);
+    const musicURL = (music) =>
+      music.file
+        ? URL.createObjectURL(music.file)
+        : music.src || trackPath(music.id);
+    function resetMedia(audio) {
+      const url = audio.getAttribute("src");
+      audio.removeAttribute("src");
+      audio.load();
+      if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
+    }
+
+    const player = document.querySelector("#player"),
+      playback = player.querySelector("audio");
+    const playerNote = player.querySelector(".media-note"),
+      pause = player.querySelector("#pause");
+    let activeMusic = null;
+
+    function syncPause() {
+      pause.textContent = playback.paused ? "[Phát]" : "[Tạm dừng]";
+    }
+    function playMusic() {
+      const music = activeMusic;
+      playerNote.textContent = "";
+      playback.play().catch((error) => {
+        if (activeMusic !== music || error.name === "AbortError") return;
+        playerNote.textContent =
+          error.name === "NotAllowedError"
+            ? "Bấm [Phát] để nghe nhạc."
+            : "Không phát được bài nhạc này.";
+      });
+    }
+    playback.onplay = playback.onpause = syncPause;
+    playback.onerror = () => {
+      if (activeMusic) playerNote.textContent = "Không phát được bài nhạc này.";
+    };
+    playback.onloadedmetadata = () => {
+      if (
+        activeMusic &&
+        Number.isFinite(playback.duration) &&
+        activeMusic.start > lastCue(playback.duration)
+      ) {
+        activeMusic.start = lastCue(playback.duration);
+        playback.currentTime = activeMusic.start;
+      }
+    };
+    playback.onended = () => {
+      if (!activeMusic) return;
+      playback.currentTime = activeMusic.start;
+      playMusic();
+    };
+    pause.onclick = () => (playback.paused ? playMusic() : playback.pause());
+    function stopMusic() {
+      activeMusic = null;
+      resetMedia(playback);
+      player.hidden = true;
+    }
+    document.querySelector("#mute").onclick = stopMusic;
+    function startMusic(music) {
+      stopMusic();
+      activeMusic = { ...music };
+      const title = player.querySelector(".song");
+      title.title = trackTitle(music);
+      title.textContent = "♪ " + title.title;
+      playback.loop = !music.start;
+      playback.src = musicURL(music);
+      playback.currentTime = music.start;
+      player.hidden = false;
+      syncPause();
+      playMusic();
+    }
+
+    function createMusicPicker(root, emptyLabel) {
+      root.append(
+        document.querySelector("#music-picker").content.cloneNode(true),
+      );
+      const track = root.querySelector(".track"),
+        upload = root.querySelector(".audio-file");
+      const cue = root.querySelector(".cue"),
+        start = root.querySelector(".cue-start");
+      const readout = root.querySelector(".cue-time"),
+        preview = root.querySelector(".preview");
+      const audio = root.querySelector("audio"),
+        note = root.querySelector(".media-note");
+      const remove = root.querySelector(".remove-audio"),
+        name = root.querySelector(".file-name");
+      let music = null,
+        ready = false,
+        resume = false;
+
+      track.add(new Option(emptyLabel, ""));
+      for (const [id, entry] of tracks) track.add(new Option(entry.title, id));
+
+      function markMissing() {
+        findMissingTracks().then((ids) => {
+          for (const option of track.options) {
+            if (!ids.includes(option.value) || option.disabled) continue;
+            option.disabled = true;
+            option.text += " (chưa có tệp)";
+          }
+        });
+      }
+      function load(selection) {
+        resetMedia(audio);
+        music = selection;
+        ready = false;
+        track.value = selection?.id || "";
+        const file = selection?.file;
+        remove.hidden = !file;
+        name.hidden = !file || upload.files.length > 0;
+        name.textContent = file?.name || "";
+        cue.hidden = !selection;
+        start.disabled = true;
+        preview.disabled = !selection;
+        preview.textContent = "[Nghe thử]";
+        readout.value = "–:––";
+        note.textContent = selection ? "Đang tải bài nhạc…" : "";
+        if (selection) {
+          audio.preload = "metadata";
+          audio.src = musicURL(selection);
+        }
+      }
+      function updateCue() {
+        readout.value =
+          timeLabel(Number(start.value)) + " / " + timeLabel(audio.duration);
+        start.setAttribute("aria-valuetext", timeLabel(Number(start.value)));
+      }
+      audio.onloadedmetadata = () => {
+        if (!music || !Number.isFinite(audio.duration) || audio.duration <= 0) {
+          if (music) note.textContent = "Không đọc được thời lượng bài nhạc.";
+          return;
+        }
+        ready = true;
+        note.textContent = "";
+        start.max = lastCue(audio.duration);
+        music.start = min(music.start, Number(start.max));
+        start.value = music.start;
+        start.disabled = preview.disabled = false;
+        updateCue();
+      };
+      audio.onerror = () => {
+        if (!music) return;
+        ready = false;
+        start.disabled = true;
+        note.textContent =
+          "Không mở được bài nhạc. Hãy thử tệp MP3, WAV hoặc M4A.";
+      };
+      start.oninput = () => {
+        music.start = Number(start.value);
+        audio.currentTime = music.start;
+        updateCue();
+      };
+      preview.onclick = () => {
+        if (!audio.paused) {
+          audio.pause();
+          return;
+        }
+        if (!playback.paused) {
+          resume = true;
+          playback.pause();
+        }
+        audio.currentTime = music.start;
+        const selection = music;
+        audio.play().catch((error) => {
+          if (music === selection && error.name !== "AbortError")
+            note.textContent = "Không nghe thử được bài nhạc này.";
+        });
+      };
+      audio.onplay =
+        audio.onpause =
+        audio.onended =
+          () => {
+            preview.textContent = audio.paused
+              ? "[Nghe thử]"
+              : "[Dừng nghe thử]";
+          };
+      track.onchange = () => {
+        upload.value = "";
+        const entry = tracks.get(track.value);
+        load(entry ? { id: track.value, start: entry.start } : null);
+      };
+      upload.onchange = () => {
+        if (upload.files[0]) load({ file: upload.files[0], start: 0 });
+      };
+      remove.onclick = () => {
+        upload.value = "";
+        load(null);
+      };
+
+      return {
+        set(selection) {
+          markMissing();
+          upload.value = "";
+          load(selection ? { ...selection } : null);
+        },
+        selection(required = false) {
+          if (!music && required) {
+            note.textContent = "Chọn một bài Giáng sinh hoặc tải tệp nhạc lên.";
+            track.focus();
+            return undefined;
+          }
+          if (music && !ready) {
+            if (!note.textContent)
+              note.textContent = "Hãy đợi tải xong bài nhạc.";
+            return undefined;
+          }
+          return music ? { ...music } : null;
+        },
+        close(restorePlayback) {
+          load(null);
+          if (resume && restorePlayback && activeMusic) playMusic();
+          resume = false;
+        },
+      };
+    }
+
+    const tune = document.querySelector("#tune"),
+      tuneForm = tune.querySelector("form");
+    const tuneMusic = createMusicPicker(
+      tune.querySelector(".music-picker"),
+      "Chọn một bài",
+    );
+    const wishMusic = createMusicPicker(
+      compose.querySelector(".music-picker"),
+      "Không đính kèm nhạc",
+    );
+    let lastTune = null;
+    try {
+      const saved = JSON.parse(localStorage.getItem("christmas-track"));
+      if (tracks.has(saved?.id))
+        lastTune = { id: saved.id, start: normalizeCue(saved.start) };
+    } catch {}
+    function openTune() {
+      tuneMusic.set(activeMusic || lastTune);
+      tune.returnValue = "";
+      tune.showModal();
+    }
+    document.querySelector("#tuneBtn").onclick = openTune;
+    tuneForm.onsubmit = (e) => {
+      if (e.submitter?.value !== "ok") return;
+      e.preventDefault();
+      const music = tuneMusic.selection(true);
+      if (!music) return;
+      lastTune = music;
+      if (music.id) {
+        try {
+          localStorage.setItem("christmas-track", JSON.stringify(music));
+        } catch {}
+      }
+      startMusic(music);
+      tune.close("ok");
+    };
+    tune.onclose = () => tuneMusic.close(tune.returnValue !== "ok");
+
+    // ---- Photo selection and gallery. ----
+    const photoInput = form.elements.photos,
+      photoMode = form.elements.photoMode;
+    const photoList = form.querySelector(".photo-list"),
+      photoModeField = form.querySelector(".photo-mode");
+    const photoNote = form.querySelector(".photo-note");
+    const attachmentPanel = form.querySelector(".attachments");
+    const cardNote = card.querySelector(".media-note");
+    const composeSubmit = form.querySelector("button[value=ok]");
+    const photoDraft = [];
+    const photoModes = new Map([
+      ["galaxy", "Ảnh xoay vòng (vũ trụ)"],
+      ["ring", "Vòng xoay 3D"],
+      ["sphere", "Quả cầu ảnh"],
+      ["tree", "Cây thông ảnh"],
+      ["snow", "Ảnh rơi như tuyết"],
+    ]);
+    // These float over the Christmas night itself, only dimmed, with no backdrop of their own.
+    const openAirModes = new Set(["galaxy", "snow"]);
+    const normalizePhotoMode = (mode) =>
+      photoModes.has(mode) ? mode : "galaxy";
+    for (const select of [photoMode, document.querySelector("#gallery-mode")]) {
+      for (const [value, label] of photoModes)
+        select.add(new Option(label, value));
+    }
+    const maxPhotos = 24;
+    let currentWish = null,
+      composeSession = 0;
+
+    function addPhoto(file) {
+      const entry = { file, url: URL.createObjectURL(file), ready: false };
+      const row = document.createElement("li"),
+        image = new Image();
+      const note = document.createElement("p"),
+        remove = document.createElement("button");
+      row.className = "photo-item";
+      image.alt = file.name || "Ảnh xem trước";
+      image.hidden = true;
+      note.textContent = "Đang đọc ảnh…";
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", "Bỏ ảnh " + image.alt);
+      remove.onclick = () => {
+        const index = photoDraft.indexOf(entry);
+        const next = row.nextElementSibling || row.previousElementSibling;
+        photoDraft.splice(index, 1);
+        URL.revokeObjectURL(entry.url);
+        row.remove();
+        syncPhotoMode();
+        photoNote.textContent = "";
+        (next?.querySelector("button") || photoInput).focus();
+      };
+      row.append(image, note, remove);
+      photoList.append(row);
+      photoDraft.push(entry);
+      syncPhotoMode();
+      image.src = entry.url;
+      image.decode().then(
+        () => {
+          entry.ready = true;
+          image.hidden = false;
+          note.remove();
+          syncPhotoMode();
+        },
+        () => {
+          note.textContent = "Không mở được ảnh. Bỏ ảnh để tiếp tục.";
+        },
+      );
+    }
+    function clearPhotoDraft() {
+      for (const entry of photoDraft) URL.revokeObjectURL(entry.url);
+      photoDraft.length = 0;
+      photoList.replaceChildren();
+      syncPhotoMode();
+      photoNote.textContent = "";
+    }
+    photoInput.onchange = () => {
+      photoNote.textContent = "";
+      const files = [...photoInput.files],
+        room = maxPhotos - photoDraft.length;
+      for (const file of files.slice(0, room)) addPhoto(file);
+      if (files.length > room)
+        photoNote.textContent =
+          "Mỗi món quà chứa tối đa " + maxPhotos + " ảnh.";
+      photoInput.value = "";
+    };
+    // The composer shows the chosen space view live, with the photos picked so far.
+    let previewSpace = null,
+      previewQueued = false;
+    function syncPhotoMode() {
+      photoModeField.hidden = photoDraft.length < 2;
+      if (previewQueued) return;
+      previewQueued = true;
+      queueMicrotask(() => {
+        previewQueued = false;
+        const box = form.querySelector(".space-preview");
+        const urls = photoDraft
+          .filter((entry) => entry.ready)
+          .map((entry) => entry.url);
+        const shown = compose.open && urls.length > 1;
+        previewSpace?.destroy();
+        previewSpace = null;
+        box.hidden = !shown;
+        if (shown)
+          previewSpace = createSpace(box, box, urls, photoMode.value, {
+            playing: !reducedMotion.matches,
+          });
+      });
+    }
+    photoMode.onchange = syncPhotoMode;
+
+    const gallery = card.querySelector(".gallery"),
+      galleryImages = gallery.querySelector(".gallery-images");
+    const stage = document.querySelector("#stage"),
+      stageView = stage.querySelector("#stage-view");
+    const galleryPosition = stage.querySelector("output"),
+      galleryToggle = stage.querySelector("#toggle-gallery");
+    const galleryMode = stage.querySelector("#gallery-mode"),
+      letterToggle = stage.querySelector("#toggle-letter");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let galleryPlaying = false,
+      gallerySpace = null,
+      galleryURLs = [];
+
+    function clearGallery() {
+      gallery.hidden = true;
+      closeStage();
+      for (const url of galleryURLs) {
+        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      }
+      galleryURLs = [];
+      galleryImages.replaceChildren();
+    }
+    function closeStage() {
+      gallerySpace?.destroy();
+      gallerySpace = null;
+      stage.hidden = true;
+      sceneCovered = false;
+      document.body.classList.remove("space-open", "letter-hidden");
+    }
+    function setLetter(shown) {
+      card.hidden = !shown;
+      document.body.classList.toggle("letter-hidden", !shown);
+      letterToggle.textContent = shown ? "[Ẩn thư]" : "[Hiện thư]";
+    }
+    letterToggle.onclick = () => setLetter(card.hidden);
+    function setGalleryPlaying(playing) {
+      galleryPlaying = playing;
+      galleryToggle.textContent = playing ? "[Dừng xoay]" : "[Xoay]";
+      gallerySpace?.setPlaying(playing);
+    }
+    stage.querySelector("#previous-photo").onclick = () =>
+      gallerySpace.step(-1);
+    stage.querySelector("#next-photo").onclick = () => gallerySpace.step(1);
+    galleryToggle.onclick = () => setGalleryPlaying(!galleryPlaying);
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) setGalleryPlaying(false);
+    });
+    function showGallery(photos = [], mode) {
+      clearGallery();
+      if (!photos.length) return;
+      galleryURLs = photos.map((photo) =>
+        photo instanceof Blob ? URL.createObjectURL(photo) : photo,
+      );
+      if (photos.length > 1) {
+        setGalleryPlaying(!reducedMotion.matches);
+        openStage(normalizePhotoMode(mode));
+        return;
+      }
+      const image = new Image();
+      image.alt = "Ảnh trong thiệp";
+      image.src = galleryURLs[0];
+      galleryImages.append(image);
+      gallery.hidden = false;
+    }
+    function openStage(mode) {
+      closeStage();
+      setLetter(true);
+      galleryMode.value = mode;
+      stage.hidden = false;
+      sceneCovered = !openAirModes.has(mode);
+      document.body.classList.add("space-open");
+      const position = (index) => {
+        galleryPosition.value =
+          index < 0
+            ? galleryURLs.length + " ảnh"
+            : index + 1 + " / " + galleryURLs.length;
+      };
+      position(-1);
+      gallerySpace = createSpace(stage, stageView, galleryURLs, mode, {
+        playing: galleryPlaying,
+        onSelect: position,
+      });
+    }
+    galleryMode.onchange = () => {
+      openStage(galleryMode.value);
+      galleryMode.focus();
+    };
+
+    // ---- Space views: photos and ASCII glyphs share one small 3D projection. ----
+    const glyphSprites = new Map();
+    function glyphSprite(char, color) {
+      const key = char + color;
+      let sprite = glyphSprites.get(key);
+      if (!sprite) {
+        sprite = document.createElement("canvas");
+        sprite.width = sprite.height = 32;
+        const g = sprite.getContext("2d");
+        g.font = "bold 28px monospace";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillStyle = color;
+        g.fillText(char, 16, 16);
+        glyphSprites.set(key, sprite);
+      }
+      return sprite;
+    }
+    const pick = (list) => list[floor(Math.random() * list.length)];
+    // Every view is laid out in units of its own radius: x right, y down, z to the viewer.
+    function spaceDust(mode) {
+      const dust = [],
+        add = (x, y, z, chars, colors, size, extra) =>
+          dust.push({
+            x,
+            y,
+            z,
+            size,
+            sprite: glyphSprite(pick(chars), pick(colors)),
+            phase: Math.random() * tau,
+            ...extra,
+          });
+      if (mode === "tree") {
+        for (let i = 0; i < 1100; i++) {
+          const t = Math.random() ** 0.55,
+            a = Math.random() * tau,
+            layer = 0.82 + 0.18 * ((t * 7) % 1),
+            r = t * layer * (0.86 + 0.14 * Math.random());
+          const light = Math.random() < 0.1;
+          add(
+            sin(a) * r,
+            (t - 0.5) * 2,
+            cos(a) * r,
+            light ? "o*@" : "*x#%&+",
+            light
+              ? ["#ff4d55", gold, "#6fd0ff", "#ff8fd0", cream]
+              : ["#1f8f55", "#2fb56c", "#166b43", "#7fe0a0"],
+            light ? 0.075 : 0.055,
+            { light },
+          );
+        }
+        for (let i = 0; i < 220; i++) {
+          const r = 0.2 + 1.2 * Math.random(),
+            a = Math.random() * tau;
+          add(sin(a) * r, 1.04, cos(a) * r, ".·*", [ice, "#ffffff"], 0.035);
+        }
+      } else if (mode === "sphere") {
+        for (let i = 0; i < 420; i++) {
+          const y = 1 - (2 * (i + 0.5)) / 420,
+            r = sqrt(1 - y * y),
+            a = i * 2.399963;
+          add(sin(a) * r, y, cos(a) * r, ".·+", [ice, "#8fb8ff", gold], 0.032);
+        }
+      } else if (mode === "ring") {
+        for (let i = 0; i < 420; i++) {
+          const r = 0.15 + 1.25 * Math.random(),
+            a = Math.random() * tau;
+          add(
+            sin(a) * r,
+            0.34 + 0.05 * sin(a * 3 + r * 5),
+            cos(a) * r,
+            ".·+*",
+            [gold, cream, ice, "#6d8cff"],
+            0.032,
+          );
+        }
+      }
+      return dust;
+    }
+    function createSpace(
+      root,
+      view,
+      urls,
+      mode,
+      { playing = true, onSelect = () => {} } = {},
+    ) {
+      const sky = document.createElement("canvas"),
+        pen = sky.getContext("2d"),
+        layer = document.createElement("div");
+      const listening = new AbortController(),
+        signal = listening.signal;
+      const calm = reducedMotion.matches;
+      sky.setAttribute("aria-hidden", "true");
+      layer.className = "space-photos";
+      root.classList.add("space");
+      root.dataset.mode = mode;
+      root.prepend(sky, layer);
+
+      // A few photos repeat so that the view still looks full.
+      const least = { galaxy: 6, ring: 6, sphere: 9, tree: 9, snow: 8 }[mode];
+      const total = urls.length * Math.ceil(least / urls.length);
+      const rows = mode === "ring" ? Math.ceil(total / 11) : 1,
+        perRow = Math.ceil(total / rows);
+      const items = Array.from({ length: total }, (_, i) => {
+        const box = document.createElement("div"),
+          image = new Image();
+        const item = { box, photo: i % urls.length, ratio: 1, focus: 0, z: 0 };
+        box.className = "space-photo";
+        image.alt = i < urls.length ? "Ảnh " + (i + 1) + " trong thiệp" : "";
+        image.draggable = false;
+        image.onload = () => {
+          item.ratio = min(
+            2.2,
+            max(0.45, image.naturalWidth / image.naturalHeight || 1),
+          );
+          item.ready = true;
+          measure();
+        };
+        image.src = urls[item.photo];
+        item.image = image;
+        box.append(image);
+        layer.append(box);
+        return item;
+      });
+      const dust = spaceDust(mode);
+      const stars = Array.from(
+        { length: openAirModes.has(mode) ? 0 : 170 },
+        () => ({
+          x: Math.random(),
+          y: Math.random(),
+          depth: 0.2 + 0.8 * Math.random(),
+          sprite: glyphSprite(
+            pick("...++*"),
+            pick(["#ffffff", ice, "#8fb8ff", cream]),
+          ),
+          phase: Math.random() * tau,
+        }),
+      );
+
+      const restTilt = {
+        galaxy: 0.3,
+        ring: 0.17,
+        sphere: 0.12,
+        tree: 0.13,
+        snow: 0,
+      }[mode];
+      let cruise = {
+        galaxy: 0.24,
+        ring: 0.26,
+        sphere: 0.3,
+        tree: 0.32,
+        snow: 0.42,
+      }[mode];
+      let goal = null,
+        cam = null,
+        W = 0,
+        H = 0,
+        R = 1,
+        S = 1,
+        P = 1,
+        density = 1;
+      let angle = 0,
+        velocity = playing ? cruise : 0,
+        fling = 0,
+        tilt = restTilt;
+      let age = calm ? 10 : 0,
+        clock = 0,
+        last = 0,
+        request,
+        focused = null,
+        current = -1;
+
+      function measure() {
+        const outer = root.getBoundingClientRect(),
+          inner = view.getBoundingClientRect();
+        if (!inner.width || !inner.height) return;
+        W = outer.width;
+        H = outer.height;
+        const w = inner.width,
+          h = inner.height;
+        goal = {
+          x: inner.left - outer.left + w / 2,
+          y: inner.top - outer.top + h / 2,
+          w,
+          h,
+        };
+        cam ??= { ...goal };
+        density = min(2, devicePixelRatio || 1);
+        if (
+          sky.width !== Math.round(W * density) ||
+          sky.height !== Math.round(H * density)
+        ) {
+          sky.width = Math.round(W * density);
+          sky.height = Math.round(H * density);
+          sky.style.width = W + "px";
+          sky.style.height = H + "px";
+        }
+        if (mode === "galaxy") {
+          S = min(w * 0.21, h * 0.26, (w * 2.4) / total);
+          R = min((w / 2 - S * 0.62) / 1.12, h * 0.8);
+        } else if (mode === "ring") {
+          R = min(w * 0.38, h * 0.7);
+          S = min(w * 0.4, (h * 0.52) / rows, ((tau * R) / perRow) * 0.88);
+        } else if (mode === "sphere") {
+          R = min(w * 0.33, h * 0.31);
+          S = R * min(0.62, 2 / sqrt(total));
+        } else if (mode === "tree") {
+          R = min(w * 0.36, h * 0.31);
+          S = min(w * 0.24, (h * 0.56) / sqrt(total));
+        } else {
+          R = min(w, h) * 0.5;
+          S = min(w, h) * 0.3;
+        }
+        P = (mode === "tree" ? 3.4 : mode === "galaxy" ? 2.4 : 2.7) * R;
+        for (const item of items) {
+          const width = min(w * 0.92, h * 0.92 * item.ratio, 1100);
+          item.scale =
+            (S * (mode === "ring" ? min(1, item.ratio) : sqrt(item.ratio))) /
+            width;
+          item.w = width;
+          item.h = width / item.ratio;
+          item.box.style.width = item.w + "px";
+          item.box.style.height = item.h + "px";
+          item.box.style.borderWidth =
+            min(12, max(1.5, S * 0.018) / item.scale) + "px";
+        }
+        layer.style.perspective = P + "px";
+      }
+      function place(item, i, enter) {
+        const swirl = angle + (1 - enter) * 2.6;
+        let x,
+          y,
+          z,
+          ry = 0,
+          rz = 0;
+        if (mode === "galaxy") {
+          // One tilted circle; the photos keep facing the viewer as they go round.
+          const a = (i / total) * tau + swirl;
+          x = sin(a) * R;
+          z = cos(a) * R;
+          y = sin(clock * 0.9 + i * 1.7) * S * 0.05 - cam.h * 0.07;
+          rz = sin(clock * 0.5 + i) * 0.05;
+        } else if (mode === "ring") {
+          const row = i % rows,
+            a =
+              ((floor(i / rows) + row * 0.5) / perRow) * tau +
+              swirl * (row % 2 ? -1 : 1);
+          x = sin(a) * R;
+          z = cos(a) * R;
+          y = (row - (rows - 1) / 2) * S * 1.12;
+          ry = a;
+        } else if (mode === "sphere") {
+          const t = 1 - (2 * (i + 0.5)) / total,
+            a = i * 2.399963 + swirl;
+          x = sin(a) * sqrt(1 - t * t) * R;
+          z = cos(a) * sqrt(1 - t * t) * R;
+          y = t * R;
+        } else if (mode === "tree") {
+          const t = (i + 1.2) / (total + 0.7),
+            a = i * 2.399963 + swirl,
+            r = R * t * 1.02;
+          x = sin(a) * r;
+          z = cos(a) * r;
+          y = (t - 0.53) * 2 * R * 1.06;
+        } else {
+          z = (((i * 0.31) % 1) * 0.75 - 0.6) * P * 0.5;
+          const s = P / (P - z),
+            fall = (((i * 0.7549 + angle * 0.13) % 1) + 1) % 1;
+          x =
+            ((((i * 0.5698 + 0.12) % 1) - 0.5) * cam.w * 0.86 +
+              sin(clock * 0.6 + i * 2) * S * 0.2) /
+            s;
+          y = (fall * (H + 2.6 * S) - 1.3 * S - cam.y) / s;
+          rz = sin(clock * 0.55 + i * 1.3) * 0.22;
+          return { x, y, z, rx: 0, ry: sin(clock * 0.4 + i) * 0.35, rz };
+        }
+        const c = cos(tilt),
+          s = sin(tilt);
+        return {
+          x,
+          y: y * c + z * s,
+          z: z * c - y * s,
+          rx: mode === "ring" ? -tilt : 0,
+          ry,
+          rz,
+        };
+      }
+      function drawSky() {
+        pen.setTransform(density, 0, 0, density, 0, 0);
+        pen.clearRect(0, 0, W, H);
+        const twinkle = (phase) =>
+          calm ? 1 : 0.65 + 0.35 * sin(clock * 2.4 + phase);
+        for (const star of stars) {
+          const x = ((((star.x + angle * 0.012 * star.depth) % 1) + 1) % 1) * W,
+            size = 6 + 9 * star.depth;
+          pen.globalAlpha = twinkle(star.phase) * (0.25 + 0.6 * star.depth);
+          pen.drawImage(star.sprite, x, star.y * H, size, size);
+        }
+        if (openAirModes.has(mode)) return;
+        const rise = mode === "tree" ? 1.12 : 1,
+          grown = 1 - (1 - min(1, age / 1.6)) ** 3;
+        const halo = (y, radius, color, strength) => {
+          const cy = cam.y + y,
+            g = pen.createRadialGradient(cam.x, cy, 0, cam.x, cy, radius);
+          g.addColorStop(0, color);
+          g.addColorStop(1, "transparent");
+          pen.globalAlpha = strength * grown;
+          pen.fillStyle = g;
+          pen.fillRect(cam.x - radius, cy - radius, radius * 2, radius * 2);
+        };
+        if (mode === "sphere") halo(0, R * 1.3, "#4f7dff44", 0.9);
+        if (mode === "tree")
+          halo(
+            -R * rise * 1.06 * cos(tilt),
+            R * 0.55,
+            "#ffd88aaa",
+            0.75 + 0.2 * sin(clock * 2),
+          );
+        const ct = cos(tilt),
+          st = sin(tilt);
+        for (const front of [false, true]) {
+          for (const speck of dust) {
+            const ca = cos(angle),
+              sa = sin(angle);
+            const x = (speck.x * ca + speck.z * sa) * R * grown,
+              z0 = (speck.z * ca - speck.x * sa) * R * grown,
+              y0 = speck.y * R * rise * grown;
+            const y = y0 * ct + z0 * st,
+              z = z0 * ct - y0 * st;
+            if (z >= 0 !== front) continue;
+            const s = P / (P - z),
+              size = speck.size * R * s * 1.5 + 3,
+              depth = (z / R + 1.4) / 2.4;
+            pen.globalAlpha = max(
+              0,
+              min(
+                1,
+                (speck.light
+                  ? twinkle(speck.phase * 3)
+                  : 0.55 + 0.45 * twinkle(speck.phase)) *
+                  (mode === "tree" ? 0.25 + 0.75 * depth : 0.2 + 0.7 * depth),
+              ),
+            );
+            pen.drawImage(
+              speck.sprite,
+              cam.x + x * s - size / 2,
+              cam.y + y * s - size / 2,
+              size,
+              size,
+            );
+          }
+        }
+        if (mode === "tree") {
+          const size = R * 0.34 * grown,
+            y = -R * rise * 1.06 * ct;
+          pen.globalAlpha = 1;
+          pen.drawImage(
+            glyphSprite("*", cream),
+            cam.x - size / 2,
+            cam.y + y - size * 0.42,
+            size,
+            size,
+          );
+        }
+      }
+      function frame(now) {
+        request = requestAnimationFrame(frame);
+        const dt = last ? min(0.05, (now - last) / 1000) : 0;
+        last = now;
+        if (!goal) return;
+        const ease = (rate) => (calm ? 1 : 1 - Math.exp(-rate * dt));
+        for (const key of ["x", "y", "w", "h"])
+          cam[key] += (goal[key] - cam[key]) * ease(6);
+        age += dt;
+        if (playing) clock += dt;
+        velocity +=
+          ((playing ? cruise : 0) * (focused ? 0.2 : 1) - velocity) * ease(3);
+        if (!drag) fling *= Math.exp(-2.6 * dt);
+        angle += (velocity + (drag ? 0 : fling)) * dt;
+        drawSky();
+        layer.style.perspectiveOrigin = cam.x + "px " + cam.y + "px";
+        items.forEach((item, i) => {
+          if (!item.ready) return;
+          const enter = 1 - (1 - min(1, max(0, (age - i * 0.05) / 1.5))) ** 3;
+          item.focus += ((item === focused ? 1 : 0) - item.focus) * ease(7);
+          if (item.focus < 0.001) item.focus = 0;
+          const p = place(item, i, enter),
+            f = item.focus,
+            near = P * 0.5;
+          item.z = p.z;
+          const mix = (from, to) => from + (to - from) * f;
+          const spin = ((((p.ry + PI) % tau) + tau) % tau) - PI;
+          const x = mix(p.x * enter, 0),
+            y = mix(p.y * enter, 0),
+            z = mix(p.z * enter, near),
+            scale = mix(item.scale * enter, 0.5);
+          const depth = min(1, max(0, (p.z / R + 1) / 2));
+          const shade =
+            mode === "snow"
+              ? 0.92
+              : mode === "tree"
+                ? 0.12 + 0.88 * depth
+                : 0.3 + 0.7 * depth;
+          item.box.style.transform =
+            "translate3d(" +
+            (cam.x + x - item.w / 2) +
+            "px," +
+            (cam.y + y - item.h / 2) +
+            "px," +
+            z +
+            "px) rotateX(" +
+            mix(p.rx, 0) +
+            "rad) rotateY(" +
+            mix(spin, 0) +
+            "rad) rotateZ(" +
+            mix(p.rz, 0) +
+            "rad) scale(" +
+            max(0.001, scale) +
+            ")";
+          item.box.style.zIndex = Math.round(z) + (f > 0.02 ? 100000 : 0);
+          item.box.style.opacity = (
+            mix(focused ? 0.45 : 1, 1) *
+            (mode === "tree" ? mix(min(1, 0.2 + 1.3 * depth), 1) : 1)
+          ).toFixed(2);
+          item.image.style.opacity = mix(shade, 1).toFixed(2);
+          item.box.style.visibility = "visible";
+        });
+      }
+      function select(photo) {
+        // Of the copies of this photo, bring over the one nearest the viewer.
+        focused =
+          photo < 0
+            ? null
+            : items
+                .filter((item) => item.photo === photo)
+                .reduce((a, b) => (b.z > a.z ? b : a));
+        if (photo >= 0) current = photo;
+        onSelect(photo);
+      }
+
+      let drag = null;
+      root.addEventListener(
+        "pointerdown",
+        (e) => {
+          if (e.button || drag || e.target.closest(".gallery-controls")) return;
+          drag = {
+            id: e.pointerId,
+            x: e.clientX,
+            y: e.clientY,
+            at: e.timeStamp,
+            moved: 0,
+            box: e.target.closest(".space-photo"),
+          };
+          fling = 0;
+          root.setPointerCapture(e.pointerId);
+        },
+        { signal },
+      );
+      root.addEventListener(
+        "pointermove",
+        (e) => {
+          if (drag?.id !== e.pointerId) return;
+          const dx = e.clientX - drag.x,
+            dy = e.clientY - drag.y,
+            dt = max(1, e.timeStamp - drag.at) / 1000;
+          drag.moved += abs(dx) + abs(dy);
+          const turn = mode === "snow" ? dy / (H * 0.13) : dx / (R * 1.1);
+          angle += turn;
+          fling = max(-6, min(6, fling * 0.6 + (turn / dt) * 0.4));
+          if (mode !== "snow")
+            tilt = max(-0.5, min(1.15, tilt + dy / (R * 2.4)));
+          Object.assign(drag, { x: e.clientX, y: e.clientY, at: e.timeStamp });
+        },
+        { signal },
+      );
+      const release = (e) => {
+        if (drag?.id !== e.pointerId) return;
+        const { moved, box, at } = drag;
+        drag = null;
+        if (e.timeStamp - at > 90) fling = 0;
+        if (e.type === "pointercancel" || moved > 8) {
+          // A flick also sets the speed and direction the photos keep turning in.
+          if (abs(fling) > 0.15) {
+            cruise = Math.sign(fling) * min(1.4, max(0.15, abs(fling) * 0.4));
+            velocity = playing ? cruise : 0;
+            fling -= velocity;
+          }
+          return;
+        }
+        const item = items.find((entry) => entry.box === box);
+        select(item && item !== focused && !focused ? item.photo : -1);
+        if (item && focused) focused = item;
+      };
+      root.addEventListener("pointerup", release, { signal });
+      root.addEventListener("pointercancel", release, { signal });
+
+      const observer = new ResizeObserver(measure);
+      observer.observe(root);
+      observer.observe(view);
+      measure();
+      request = requestAnimationFrame(frame);
+      return {
+        select,
+        step(direction) {
+          select(
+            ((current < 0 && direction < 0 ? 0 : current) +
+              direction +
+              urls.length) %
+              urls.length,
+          );
+        },
+        get focused() {
+          return !!focused;
+        },
+        setPlaying(value) {
+          playing = value;
+        },
+        destroy() {
+          cancelAnimationFrame(request);
+          observer.disconnect();
+          listening.abort();
+          sky.remove();
+          layer.remove();
+          root.classList.remove("space");
+          delete root.dataset.mode;
+        },
+      };
+    }
+
+    // ---- Storage and sharing. ----
+    let mediaDB;
+    async function mediaStore(mode, operation) {
+      mediaDB ??= new Promise((resolve, reject) => {
+        const request = indexedDB.open("christmas-wishes", 1);
+        request.onupgradeneeded = () =>
+          request.result.createObjectStore("media");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const db = await mediaDB;
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("media", mode);
+        const request = operation(tx.objectStore("media"));
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(tx.error);
+      });
+    }
+
+    // Only preset IDs and time offsets travel in a shared URL.
+    function packWish({ to, msg, from, music, localId }) {
+      const preset = music?.id
+        ? { id: music.id, start: music.start }
+        : undefined;
+      let text = "";
+      for (const b of new TextEncoder().encode(
+        JSON.stringify({ to, msg, from, music: preset, localId }),
+      ))
+        text += String.fromCharCode(b);
+      return btoa(text)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+    }
+    function unpackWish(code) {
+      try {
+        const text = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+        const data = JSON.parse(
+          new TextDecoder().decode(
+            Uint8Array.from(text, (c) => c.charCodeAt(0)),
+          ),
+        );
+        if (typeof data.msg !== "string" || !data.msg.trim()) return null;
+        const music = tracks.has(data.music?.id)
+          ? { id: data.music.id, start: normalizeCue(data.music.start) }
+          : null;
+        const localId =
+          typeof data.localId === "string" &&
+          /^[a-f0-9]{32}$/.test(data.localId)
+            ? data.localId
+            : undefined;
+        return {
+          to: String(data.to || "").slice(0, 40),
+          msg: data.msg.slice(0, 400),
+          from: String(data.from || "").slice(0, 40),
+          music,
+          localId,
+        };
+      } catch {
+        return null;
+      }
+    }
+    function normalizeCue(value) {
+      return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+    }
+    function fileData(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+    async function portableMusic(music) {
+      if (!music) return null;
+      let file = music.file;
+      if (!file) {
+        const response = await fetch(trackPath(music.id));
+        if (!response.ok) throw new Error("Không tải được bài nhạc");
+        file = await response.blob();
+      }
+      return {
+        title: trackTitle(music),
+        start: music.start,
+        src: await fileData(file),
+      };
+    }
+    async function downloadWish({
+      to,
+      msg,
+      from,
+      music,
+      photos = [],
+      photoMode,
+    }) {
+      const [sound, pictures] = await Promise.all([
+        portableMusic(music),
+        Promise.all(photos.map(async (p) => fileData(await shrinkPhoto(p)))),
+      ]);
+      const payload = JSON.stringify({
+        to,
+        msg,
+        from,
+        music: sound,
+        photos: pictures,
+        photoMode,
+      }).replace(/</g, "\\u003c");
+      const tag =
+        '<script id="embedded-wish" type="application/json">' +
+        payload +
+        "</scr" +
+        "ipt>";
+      const file = new Blob(
+        [pageSource.replace("</head>", () => tag + "</head>")],
+        { type: "text/html;charset=utf-8" },
+      );
+      const url = URL.createObjectURL(file),
+        link = document.createElement("a");
+      link.href = url;
+      link.download = "thiep-giang-sinh.html";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+    const hasWishFiles = ({ photos, music }) =>
+      !!(photos?.length || music?.file);
+    async function shrinkPhoto(file) {
+      if (file.type === "image/gif" && file.size < 4 * 2 ** 20) return file;
+      const url = URL.createObjectURL(file),
+        image = new Image();
+      try {
+        image.src = url;
+        await image.decode();
+        const ratio = min(
+            1,
+            1600 / max(image.naturalWidth, image.naturalHeight),
+          ),
+          canvas = document.createElement("canvas");
+        canvas.width = max(1, Math.round(image.naturalWidth * ratio));
+        canvas.height = max(1, Math.round(image.naturalHeight * ratio));
+        const g = canvas.getContext("2d");
+        g.fillStyle = "white";
+        g.fillRect(0, 0, canvas.width, canvas.height);
+        g.drawImage(image, 0, 0, canvas.width, canvas.height);
+        // Redrawing also drops the location and camera data phones put in photos.
+        const small = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.86),
+        );
+        if (!small) throw new Error("Không xử lý được ảnh");
+        return small;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    function showShare(data) {
+      const files = hasWishFiles(data);
+      const local =
+        location.protocol === "file:" ||
+        ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+      // A link cannot carry the sender's own photos or audio, so only offer the file.
+      shareLabel.hidden = shareURL.hidden = shareCopy.hidden = files;
+      shareLabel.textContent = local
+        ? "Link xem trên máy này"
+        : "Link lời chúc";
+      shareURL.value = files ? "" : location.href;
+      shareCopy.textContent = "[Sao chép link]";
+      shareDownload.hidden = !files;
+      shareNote.textContent = files
+        ? "Ảnh và nhạc của bạn nằm trong tệp thiệp. Tải thiệp về rồi gửi tệp đó cho người nhận."
+        : "";
+      share.returnValue = "";
+      share.showModal();
+      if (files) shareDownload.focus();
+    }
+    share.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      share.close();
+      if (!wish) return;
+      if (!wish.landed) {
+        wish.t0 = time - wishFall;
+        wish.landed = true;
+      }
+      openWish();
+    };
+    async function copyWishLink(button, url, fallback) {
+      try {
+        await navigator.clipboard.writeText(url);
+        button.textContent = "[Đã sao chép!]";
+      } catch {
+        fallback();
+      }
+    }
+    shareCopy.onclick = () =>
+      copyWishLink(shareCopy, shareURL.value, () => {
+        shareURL.focus();
+        shareURL.select();
+        shareNote.textContent =
+          "Link đã được chọn. Bạn có thể sao chép từ ô trên.";
+      });
+    async function saveWishFile(button, note, data) {
+      button.disabled = true;
+      note.textContent = "Đang tạo tệp thiệp…";
+      try {
+        await downloadWish(data);
+        if (currentWish === data)
+          note.textContent = "Gửi tệp thiep-giang-sinh.html để chia sẻ thiệp.";
+      } catch {
+        if (currentWish === data)
+          note.textContent =
+            location.protocol === "file:" && data.music?.id
+              ? "Mở trang qua máy chủ web để tải thiệp kèm bài Giáng sinh."
+              : "Không tạo được tệp thiệp. Hãy thử lại.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+    shareDownload.onclick = () =>
+      saveWishFile(shareDownload, shareNote, currentWish);
+    // Santa drops no other presents while the wish arrives or is being read.
+    function endQuiet() {
+      const span = quiet[quiet.length - 1];
+      span[1] = min(span[1], time);
+    }
+    function sendWish(data) {
+      clearInterval(typing);
+      stopMusic();
+      clearGallery();
+      card.hidden = true;
+      hint.hidden = true;
+      currentWish = data;
+      hint.textContent = data.music
+        ? "[ Bấm vào hộp quà để mở ♪ ]"
+        : "[ Bấm vào hộp quà để mở ]";
+      if (wish) endQuiet();
+      const p = pose(time);
+      wish = {
+        ...data,
+        t0: time,
+        fromSleigh: p.x > width * 0.12 && p.x < width * 0.85,
+        landed: false,
+        opened: null,
+        closed: null,
+      };
+      quiet.push([time - 1, Infinity]);
+      if (!embeddedWish)
+        history.replaceState(
+          null,
+          "",
+          location.pathname + "#wish=" + packWish(data),
+        );
+      if (paused) {
+        paused = false;
+        sync();
+      }
+    }
+    function openWish() {
+      if (!wish || !wish.landed || wish.opened != null) return;
+      if (wish.closed != null) quiet.push([time - 1, Infinity]);
+      wish.opened = time;
+      hint.hidden = true;
+      if (paused) {
+        paused = false;
+        sync();
+      }
+      if (wish.music) startMusic(wish.music);
+      const opening = wish;
+      setTimeout(() => {
+        if (wish === opening) showCard();
+      }, 950);
+    }
+    function showCard() {
+      card.querySelector(".to").textContent = wish.to
+        ? "Gửi " + wish.to + ","
+        : "";
+      card.querySelector(".from").textContent = wish.from
+        ? "— " + wish.from
+        : "";
+      const msg = card.querySelector(".msg"),
+        letters = Array.from(wish.msg);
+      showGallery(wish.photos, wish.photoMode);
+      copy.textContent = hasWishFiles(wish)
+        ? "[Tải thiệp HTML]"
+        : "[Sao chép link]";
+      cardNote.textContent = wish.note || "";
+      card.scrollTop = 0;
+      card.hidden = false;
+      let shown = 0;
+      msg.textContent = "";
+      clearInterval(typing);
+      const finish = () => {
+        clearInterval(typing);
+        msg.textContent = wish ? wish.msg : msg.textContent;
+      };
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+        return finish();
+      typing = setInterval(() => {
+        shown += 2;
+        msg.textContent = letters.slice(0, shown).join("");
+        if (shown >= letters.length) clearInterval(typing);
+      }, 40);
+      msg.onclick = finish;
+    }
+    function closeCard() {
+      clearInterval(typing);
+      clearGallery();
+      card.hidden = true;
+      if (!wish || wish.opened == null) return;
+      endQuiet();
+      wish.opened = null;
+      wish.closed = paused ? time - 1 : time;
+      hint.textContent = "[ Bấm vào hộp quà để mở lại ]";
+      if (paused) render(time);
+    }
+    function openComposer() {
+      composeSession++;
+      const last = currentWish || {};
+      form.to.value = last.to || "";
+      form.msg.value = last.msg || "";
+      form.from.value = last.from || "";
+      wishMusic.set(last.music);
+      photoInput.value = "";
+      clearPhotoDraft();
+      for (const file of last.photos || []) addPhoto(file);
+      photoMode.value = normalizePhotoMode(last.photoMode);
+      attachmentPanel.open = !!(last.music || last.photos?.length);
+      compose.returnValue = "";
+      compose.showModal();
+      syncPhotoMode();
+      form.msg.focus();
+    }
+    wishBtn.onclick = openComposer;
+    form.elements.msg.oninput = () => form.elements.msg.setCustomValidity("");
+    form.onsubmit = async (e) => {
+      if (e.submitter?.value !== "ok") return;
+      e.preventDefault();
+      if (composeSubmit.disabled) return;
+      const session = composeSession;
+      const message = form.elements.msg;
+      if (!message.value.trim()) {
+        message.setCustomValidity("Nhập lời chúc trước khi gói quà.");
+        message.reportValidity();
+        return;
+      }
+      const music = wishMusic.selection();
+      const photosReady = photoDraft.every((entry) => entry.ready);
+      if (music === undefined || !photosReady) {
+        attachmentPanel.open = true;
+        if (!photosReady)
+          photoNote.textContent =
+            "Đợi tải ảnh xong hoặc bỏ ảnh báo lỗi trước khi gói quà.";
+        return;
+      }
+      const photos = photoDraft.map((entry) => entry.file);
+      const data = {
+        to: form.to.value.trim(),
+        msg: message.value.trim(),
+        from: form.from.value.trim(),
+        music,
+        photos,
+        photoMode: photoMode.value,
+      };
+      if (hasWishFiles(data)) {
+        composeSubmit.disabled = true;
+        try {
+          const key = Array.from(
+            crypto.getRandomValues(new Uint8Array(16)),
+            (b) => b.toString(16).padStart(2, "0"),
+          ).join("");
+          await mediaStore("readwrite", (store) =>
+            store.put(
+              {
+                photos,
+                photoMode: data.photoMode,
+                music: music?.file ? music : null,
+              },
+              key,
+            ),
+          );
+          data.localId = key;
+        } catch {
+          data.note = "Tải thiệp HTML để giữ ảnh và nhạc khi rời trang.";
+        }
+        composeSubmit.disabled = false;
+        if (!compose.open || composeSession !== session) return;
+      }
+      compose.close("ok");
+      sendWish(data);
+      showShare(data);
+    };
+    compose.onclose = () => {
+      wishMusic.close(compose.returnValue !== "ok");
+      photoInput.value = "";
+      clearPhotoDraft();
+    };
+    hint.onclick = openWish;
+    document.querySelector("#close").onclick = closeCard;
+    document.querySelector("#again").onclick = () => {
+      closeCard();
+      openComposer();
+    };
+    copy.onclick = () => {
+      if (hasWishFiles(currentWish))
+        return saveWishFile(copy, cardNote, currentWish);
+      const url = location.href;
+      return copyWishLink(copy, url, () =>
+        prompt("Sao chép link lời chúc:", url),
+      );
+    };
+    scene.onclick = (e) => {
+      if (hitsWish(e.clientX, e.clientY)) openWish();
+    };
+    scene.addEventListener("pointermove", (e) => {
+      scene.style.cursor = hitsWish(e.clientX, e.clientY) ? "pointer" : "";
+    });
+    async function restoreWish() {
+      const data = embeddedWish
+        ? JSON.parse(embeddedWish.textContent)
+        : unpackWish(location.hash.slice(6));
+      if (!data) return;
+      if (data.localId) {
+        const files = await mediaStore("readonly", (store) =>
+          store.get(data.localId),
+        ).catch(() => null);
+        if (files) {
+          data.photos = files.photos || (files.photo ? [files.photo] : []);
+          data.photoMode = normalizePhotoMode(files.photoMode);
+          data.music = files.music || data.music;
+        } else {
+          data.note =
+            "Ảnh hoặc nhạc đính kèm có trong tệp thiệp HTML của người gửi.";
+          delete data.localId;
+        }
+      }
+      if (embeddedWish && !data.photos && data.photo)
+        data.photos = [data.photo];
+      if (!currentWish && !compose.open) sendWish(data);
+    }
+    if (embeddedWish) {
+      wishBtn.hidden =
+        document.querySelector("#tuneBtn").hidden =
+        copy.hidden =
+        document.querySelector("#again").hidden =
+          true;
+    }
+    if (embeddedWish || location.hash.startsWith("#wish=")) {
+      setTimeout(restoreWish, 1200);
+    }
+    document.onkeydown = (e) => {
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (
+        compose.open ||
+        tune.open ||
+        share.open ||
+        e.target.closest("input,textarea")
+      )
+        return;
+      if (e.target.closest("select") && e.code !== "Escape") return;
+      if (e.code === "KeyM" && !embeddedWish) {
+        e.preventDefault();
+        openTune();
+      }
+      if (e.code === "KeyG" && !embeddedWish) {
+        e.preventDefault();
+        openComposer();
+      }
+      if (e.code === "Escape" && gallerySpace?.focused) gallerySpace.select(-1);
+      else if (e.code === "Escape" && (gallerySpace || !card.hidden))
+        closeCard();
+      if (gallerySpace && (e.code === "ArrowLeft" || e.code === "ArrowRight"))
+        gallerySpace.step(e.code === "ArrowLeft" ? -1 : 1);
+      if (e.code === "KeyF" && !full.hidden) full.click();
+      if (e.code === "Space" && e.target.tagName !== "BUTTON") {
+        e.preventDefault();
+        (gallerySpace ? galleryToggle : play).click();
+      }
+      show();
+    };
+    document.onpointermove = show;
+    document.onpointerdown = show;
+    document.onvisibilitychange = sync;
+    window.onresize = () => {
+      build();
+      render(time);
+    };
+    build();
+    render(time);
+    sync();
+    show();
+  </script>
+</html>
